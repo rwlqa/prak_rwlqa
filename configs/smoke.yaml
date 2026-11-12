@@ -1,0 +1,13 @@
+protocol:
+  k: 20
+  dt: 0.4
+  checkpoints: [6]
+  seeds: [11]
+  repeats: 1
+run:
+  train_cases_per_fold: 2
+  validation_cases_per_fold: 2
+  test_cases_per_fold: 0
+  batch_size: 1
+  shard_cases: 1
+  enable_test: false

@@ -1,0 +1,27 @@
+% Based on m1p Week 5 Name-Step-3.tex and the Week 8 middle-talk guidance.
+\documentclass[12pt,pdf,hyperref={unicode}]{beamer}
+\input{layout}
+\newcommand{\TrajectoryUnit}{1cm}
+\title{Обновление прогноза траекторий пешеходов}
+\author{\AuthorRU}
+\date{}
+
+\begin{document}
+\begin{frame}[t]{Обновление прогноза движения}
+{\footnotesize \AuthorRU{} \enspace·\enspace «Моя первая научная статья»}
+
+\vspace{2mm}
+\centering
+\scalebox{.79}{\input{trajectory-scene}}
+
+\vspace{1mm}
+\raggedright
+{\footnotesize \textbf{Метод.} Выбор вычислений по прогнозу потери качества.\par}
+\noindent\(a^*=\arg\min_{a:\,\widehat\Delta_a+m\le\epsilon}\widehat T_a\)\par
+\vspace{1mm}
+{\footnotesize \textbf{ETH/UCY.} Задержка на 6,6\% ниже перезапуска за 5 шагов. ES 104,6\% от десятишагового эталона при допуске 105\%. На резких манёврах допуск превышен.\par}
+
+\vfill
+{\scriptsize Координаты на схеме условные. Эталон качества — 10 шагов. Авторская сводка.}
+\end{frame}
+\end{document}

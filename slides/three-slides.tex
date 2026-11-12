@@ -1,0 +1,121 @@
+% Adapted from the Russian m1p Week 8 Surname2021PresentationSample.
+\documentclass[hyperref={unicode}]{beamer}
+\usecolortheme{beaver}
+\setbeamertemplate{blocks}[rounded=true,shadow=true]
+\input{layout}
+\newcommand{\TrajectoryUnit}{.81cm}
+\title{Обновление прогноза траекторий пешеходов}
+\author{\AuthorRU}
+\date{}
+\newcommand{\smath}[1]{\(\mathsf{#1}\)}
+\begin{document}
+\begin{frame}[t]{Постановка задачи}
+{\footnotesize \AuthorRU{} \enspace·\enspace «Моя первая научная статья»}
+
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.57\textwidth}
+\input{trajectory-scene}
+\end{column}
+\begin{column}{.41\textwidth}
+\small
+\textbf{Модель} MID\\
+\textbf{Данные} ETH/UCY
+
+\vspace{4mm}
+\centering
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c||c|c|c|}
+\hline
+\(p_{-7}\)&\(\dots\)&\(p_0\)&\(p_1\)&\(\dots\)&\(p_{12}\)\\
+\hline
+\multicolumn{3}{c}{Вход}&\multicolumn{3}{c}{Прогноз}
+\end{tabular}\par}
+
+
+\end{column}
+\end{columns}
+
+\vspace{3mm}
+{\small\textbf{Цель.} Подбирать объём вычислений для каждого обновления, чтобы сократить среднюю задержку при заданном допуске по качеству.}
+
+\vfill
+
+\end{frame}
+
+\begin{frame}[t]{Признаки, обучение и выбор действия}
+\vspace{2mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\small
+{\color{Signal}\bfseries Признаки \(\textnormal{φ}\)}
+
+\vspace{2mm}
+{\color{Signal}\textbullet}\enspace\smath{v_0,\ v_1,\ \|v_1-v_0\|,\ |\angle(v_0,v_1)|}\\[2mm]
+{\color{Signal}\textbullet}\enspace\smath{\|p_1-(p_0+v_0\textnormal{δ} t)\|,\ \textnormal{δ} t}\\[2mm]
+{\color{Signal}\textbullet}\enspace\smath{\ell/100,\ RMS(x),\ SD(x),\ \|c_1-c_0\|}
+
+\vspace{3mm}
+{\color{Signal}\bfseries Обучение}
+
+\vspace{2mm}
+\smath{X_k} — траектории, \smath{Y} — GT\\[1mm]
+\smath{d(X,Y)=\|X-Y\|_2/\sqrt{11}}
+
+\vspace{2mm}
+\resizebox{\linewidth}{!}{\smath{ES=\frac{1}{K}\sum_k d(X_k,Y)-\frac{1}{2K^2}\sum_{k,l}d(X_k,X_l)}}
+
+\vspace{2mm}
+\smath{y_{ia}=\mathbb E_r[ES_{ia,r}-ES_{i,10,r}]}
+
+\vspace{2mm}
+\smath{\mathop{min}_{\textnormal{θ}}\mathbb E_{i,a}\,Huber\bigl(f_{\textnormal{θ}}(\textnormal{φ}_i,a)-y_{ia}\bigr)}
+\end{column}
+\begin{column}{.47\textwidth}
+\small
+\centering
+{\color{Signal}\bfseries Контроллер MLP}
+
+\vspace{2mm}
+Признаки \(\textnormal{φ}\) и действие \smath{a}
+
+\vspace{1mm}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+ neuron/.style={circle,draw=Signal,line width=.6pt,fill=white,minimum size=4.2pt,inner sep=0pt}]
+% Symmetric rows, equal spacing; edges end behind opaque nodes.
+\foreach \i in {1,...,5}{
+  \foreach \j in {1,...,5}{
+    \draw[Signal!23,line width=.35pt] ({(\i-3)*.58},2.1)--({(\j-3)*.58},1.4);
+    \draw[Signal!23,line width=.35pt] ({(\i-3)*.58},1.4)--({(\j-3)*.58},.7);
+  }
+  \draw[Signal!32,line width=.4pt] ({(\i-3)*.58},.7)--(0,0);
+}
+\foreach \y in {2.1,1.4,.7}{
+  \foreach \i in {1,...,5}
+    \node[neuron] at ({(\i-3)*.58},\y) {};
+}
+\node[neuron,fill=Signal] at (0,0) {};
+\draw[Signal,line width=.7pt,->] (0,2.53)--(0,2.24);
+\draw[Signal,line width=.7pt,->] (0,-.14)--(0,-.45);
+\end{tikzpicture}\\[1mm]
+\smath{\widehat{\textnormal{Δ}}_a=f_{\textnormal{θ}}(\textnormal{φ},a)}
+
+\vspace{6mm}
+{\color{Signal}\bfseries Выбор}
+
+\vspace{2mm}
+\smath{\displaystyle a^*=\underset{a:\,\widehat{\textnormal{Δ}}_a+m\le\textnormal{ε}}{\mathop{arg\,min}}\widehat T_a}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]{Качество и задержка обновления}
+\centering
+\includegraphics[width=.91\linewidth]{../paper/figures/policies-ru.pdf}
+
+\vspace{2mm}
+\raggedright
+{\small Контроллер сокращает среднюю задержку на 6,6\% относительно генерации за 5 шагов. Средний ES укладывается в допуск 105\%. На резких манёврах допуск нарушается.}
+\end{frame}
+\end{document}

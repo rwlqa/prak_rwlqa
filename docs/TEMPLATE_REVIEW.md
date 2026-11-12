@@ -1,0 +1,9 @@
+# Шаблоны m1p
+
+Сверка проведена 12 ноября 2026 года по страницам [Week 1](https://m1p.org/index.php/Week_1), [Week 5](https://m1p.org/index.php/Week_5), [Week 8](https://m1p.org/index.php/Week_8) и [Week 11](https://m1p.org/index.php/Week_11).
+
+- **Статья.** Week 1 ссылается на Name-Step-1.tex, упражнение по реконструкции аннотации. Week 8 задаёт состав итоговой статьи, лимит аннотации и правила оформления результатов. Обе версии статьи собраны с одним набором разделов и общим BibTeX. [Name-Step-1.tex](https://github.com/vadim-vic/the-Art-homework/blob/main/Name-Step-1.tex), [статья RU](../paper/main_ru.tex), [статья EN](../paper/main_en.tex).
+- **Один слайд.** Использованы Beamer 12 pt, белый фон, синие заголовки, формат 4:3 и нумерация из шаблона Name-Step-3. Схема показывает расхождение прогнозов после новой измеренной позиции. Рядом приведены модель, данные, результат и ограничение. [Name-Step-3.tex](https://github.com/vadim-vic/the-Art-homework/blob/main/Name-Step-3.tex), [PDF](../slides/one-slide.pdf).
+- **Три слайда.** Русский исходник Surname2021PresentationSample из скачанного архива Week 8 задаёт Beamer, тему beaver, формат 4:3 и нумерацию. Курс предлагает показывать графическую идею и давать пояснения к графикам. В этом докладе автор и задача находятся на первом кадре, метод и проверка на втором, результаты на третьем. На третьем кадре без изменений вставлен рисунок статьи `paper/figures/policies-ru.pdf`; оси показывают среднюю задержку и Energy Score. Композиция первых двух кадров следует рисунку автора: траектории и вектор данных; признаки, MLP и формулы обучения и выбора. [Архив шаблона](https://www.machinelearning.ru/wiki/images/d/d4/Surname2021PresentationSample.zip), [PDF](../slides/three-slides.pdf).
+
+Локальные копии шаблонов лежат в соседней папке work/m1p-reference-review. В архив проекта входят исходники собственных докладов и использованные графики.

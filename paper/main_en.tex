@@ -1,89 +1,157 @@
-\documentclass{article}
-\PassOptionsToPackage{numbers,sort,compress}{natbib}
-\usepackage[main,final]{neurips_2025}
-\usepackage{fontspec}
+\documentclass[a4paper,12pt]{article}
 \usepackage[english]{babel}
-\setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf,BoldItalicFont=cmunbi.otf]
-\setsansfont{cmunss.otf}
-\setmonofont{cmuntt.otf}
-\usepackage[hidelinks]{hyperref}
-\usepackage{url}
-\usepackage{booktabs}
-\usepackage{amsmath,amssymb}
-\makeatletter
-\renewcommand{\@noticestring}{Research project.}
-\makeatother
-\renewenvironment{abstract}{\vskip 0.075in\centerline{\large\bfseries\abstractname}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
-\setlength{\emergencystretch}{2em}
-\title{Adaptive Conditional Diffusion Sampling with Observations Arriving During Generation}
-\author{}
+\input{layout}
+\title{Updating Pedestrian Trajectory Forecasts\\During Diffusion Sampling}
+\author{\AuthorEN}
+\date{}
+\hypersetup{pdftitle={Updating Pedestrian Trajectory Forecasts During Diffusion Sampling},pdfauthor={\AuthorEN}}
+
 \begin{document}
 \maketitle
+
 \begin{abstract}
-This work investigates ways to adapt diffusion models for trajectory generation to settings where new context arrives during generation. In motion forecasting, additional observations can refine possible futures or substantially change their probabilities, but incorporating these data may require repeated computation that is not always feasible under limited time and computational budgets. I investigate how to update a trajectory being generated using new data, when previous computation can be reused, and how the update strategy affects forecast quality and computational cost. To this end, I will review existing approaches to diffusion forecasting, streaming generation, and conditional sampling, compare their assumptions and limitations, and identify strategies applicable to context changes within an unfinished generation process. The comparison will consider different observation arrival times, different degrees of influence on the forecast, and comparable computational budgets, assessing trajectory accuracy, diversity of possible outcomes, and the time required to produce an updated result. I will also examine probabilistic forecast quality, since a single generated trajectory being close to the observed motion does not necessarily mean that the model correctly represents uncertainty about the future. Based on the identified limitations, I will propose possible improvements and test the conditions under which they make more effective use of new observations. The investigation aims to establish the capabilities and limits of adapting diffusion sampling to changing context under limited computational resources.
+A pedestrian's next position can become known while the model is still generating trajectories. A controller predicts the change in forecast quality for continuation, rollback to a saved state, and restarting. It selects the fastest action within the predicted tolerance. In the reported MID experiment on ETH/UCY, mean latency is 6.6\% lower than for a five-step restart. Energy Score is 104.6\% of the ten-step reference, within the 105\% tolerance. The sharp-turn and large-deviation groups both exceed it.
 \end{abstract}
-\noindent\textbf{Keywords:} diffusion models; trajectory generation; probabilistic forecasting; conditional sampling; streaming observations; computational efficiency.
+\noindent\textbf{Keywords.} Pedestrian trajectory prediction, diffusion models, forecast updating, update latency.
 
-\clearpage
-\section{Related Work}
-\subsection{Diffusion generation and trajectory forecasting}
+\section{Introduction}
 
-Diffusion models generate outputs through successive denoising. DDPM provides the basic discrete formulation \citep{p37}, while Score-SDE relates stochastic processes and differential equations in continuous time \citep{p38}. For my topic, an important feature is the intermediate state between initial noise and a completed trajectory. When new data arrive, the question is whether this state can support an updated forecast and what errors this introduces.
+A pedestrian's next position can become known while a model is still forecasting where they will go. If the pedestrian keeps walking in the same direction, some of the previous computation may still be useful. A turn can change the forecast substantially. In either case, the new position has to be incorporated, and the question is how much computation to repeat.
 
-In motion forecasting, MID conditions generation on trajectory history and interactions \citep{p09}. LED additionally learns an initialization that skips part of denoising \citep{p10}, while MotionDiffuser models joint multi-agent futures and supports guided sampling \citep{p11}. These studies provide a domain-specific basis for comparing forecast quality, diversity, and cost. DiffTraj also addresses trajectories but generates synthetic GPS data \citep{p12}. I therefore consider it a source of representation ideas rather than a direct analogue of forecast updating.
+Motion Indeterminacy Diffusion (MID) generates possible trajectories from the history of a pedestrian and their neighbors~\citep{p09}. It starts from random noise and turns it into a forecast through successive denoiser calls. An intermediate state can be saved and used to resume sampling or to roll back after an observation. A restart incorporates the new position from the first step and repeats part of the computation. The MID weights are fixed for all actions.
 
-Planning methods form a separate group. Diffuser and Decision Diffuser use conditional generation to construct behavior with specified goals and constraints \citep{p14}, \citep{p15}. Diffusion Policy generates action sequences from observations \citep{p17}; Diffusion Planner addresses autonomous driving \citep{p13}, and DiffPhyCon addresses physical-system control \citep{p18}. Their quality depends on the outcome of executed actions as well as agreement with the data distribution. AdaptDiffuser additionally changes the planner through fine-tuning on selected synthetic data \citep{p16}. I distinguish this model adaptation from updating a single unfinished forecast.
+A restart can be accelerated with a learned initializer as in Leapfrog Diffusion, a shorter schedule as in DDIM, or a faster numerical solver as in DPM-Solver~\citep{p10,p30,p31}. Consistency Models reduce the number of steps through separate training~\citep{p34}. MotionDiffuser shows how to guide joint trajectory sampling under additional conditions~\citep{p11}. These methods help explain the gains available from shortening a computation whose condition is already known.
 
-\subsection{New observations and reuse of computation}
+Other methods incorporate information as it arrives. FlowChain updates the forecast density after an observation by reusing previous computation~\citep{flowchain}. Sequential Flow Matching learns to transport a previous forecast distribution to an updated one~\citep{p03,p39}.
 
-The closest studies preserve part of generation across incoming observations. Streaming Diffusion Policy maintains an action buffer with different noise levels and refines it using new observations \citep{p01}. CL-DiffPhyCon similarly uses asynchronous denoising, incorporating feedback when generating subsequent controls \citep{p02}. They demonstrate that using new context before the full sequence is complete is already an established research direction. Diffusion Forcing provides a more general training mechanism for sequences with different noise levels per element \citep{p05}.
+In control, Streaming Diffusion Policy and CL-DiffPhyCon update unfinished action sequences, and Diffusion Forcing trains a generator at different noise levels across sequence elements~\citep{p01,p02,p05}. RTI-DP initializes the next computation from a previous plan, and RTC aligns action chunks during concurrent generation and execution~\citep{p04,p06}. TSDiff refines completed forecasts, and Score-based Data Assimilation conditions trajectories on partial observations~\citep{p24,p22}. RePaint and Restart Sampling repeat part of the computation after adding noise~\citep{p27,p25}.
 
-RTI-DP uses a previously predicted sequence as the initial guess for the next computation \citep{p04}. Sequential Flow Matching transports the previous distribution to an updated one conditioned on observations \citep{p03}. Unlike reusing an individual trajectory, it learns a transition between distributions. Its authors identify error accumulation in recursive updates and discuss adaptive re-noising and resets as future directions. This directly connects to my topic but does not make the general idea novel.
+Here an observation arrives during one unfinished MID forecast. For each action, the controller estimates the change in quality relative to a ten-step restart. It then selects the fastest action within the predicted tolerance. The experiment tests whether this choice saves time and whether quality holds up during abrupt changes in motion.
 
-Latency can also be addressed at execution time. RTC aligns adjacent action chunks under asynchronous generation \citep{p06}. Reactive Diffusion Policy introduces a fast feedback loop \citep{p07}, while FA-RDP adapts inference frequency and sampling steps to action ambiguity \citep{p08}. These approaches demonstrate different mechanisms for responding to new data. I will therefore distinguish intermediate-sample updates, reuse of completed forecasts, and execution corrections: similar practical goals do not make these problems identical.
+\section{Problem formulation}\label{sec:problem}
 
-\subsection{Conditional distributions from observations}
+Initially, eight positions \(p_{-7},\ldots,p_0\) and the observed histories of nearby pedestrians are available. MID encodes initial context \(c_0\) and starts sampling \(K=20\) possible futures at twelve time steps. Position \(p_1\) becomes known after \(s\) denoiser calls. The observation window shifts to include it, and MID computes context \(c_1\). Each available action \(a\in\mathcal A_s\) must now return twenty trajectories for the remaining time steps \(2,\ldots,12\). The controller uses information available by the time of the decision. The realized future \(y=(p_2,\ldots,p_{12})\) is used in training and evaluation.
 
-Time-series studies provide useful foundations for analyzing updates. CSDI and SSSD impute missing values from available observations \citep{p19}, \citep{p23}. TimeGrad produces autoregressive forecasts \citep{p20}, while TimeDiff generates the future segment jointly with specialized conditioning mechanisms \citep{p21}. TSDiff introduces conditions at inference and considers refining existing forecasts \citep{p24}. These methods inform the choice of an experimental base, but observations arriving within denoising require a dedicated protocol.
+The reference action \(r\) restarts sampling for ten steps with context \(c_1\). Energy Score (ES) measures quality using the distances of sampled trajectories to the realized future and their spread~\citep{energy}. A lower score indicates a better forecast. The goal is to reduce mean update latency while keeping mean ES at or below 105\% of the reference.
 
-Score-based Data Assimilation separates the observation model from generator training and reconstructs trajectories from incomplete or noisy measurements \citep{p22}. DDRM and Diffusion Posterior Sampling play related roles in inverse problems \citep{p29}, \citep{p28}. However, measurement conditioning can rely on approximations, and linear observation assumptions do not cover every form of context. Classifier-Free Guidance controls condition adherence and diversity \citep{p40}; increasing adherence does not itself establish a correct probabilistic update.
-
-\subsection{Computational efficiency and re-noising}
-
-Reducing cost does not necessarily require context adaptation. DDIM, DPM-Solver, DPM-Solver++, and UniPC accelerate numerical sampling \citep{p30}, \citep{p31}, \citep{p32}, \citep{p33}. EDM organizes choices of parameterization, noise scheduling, and sampling \citep{p36}. Progressive Distillation and Consistency Models reduce sampling steps through changes in training \citep{p35}, \citep{p34}, while Flow Matching provides an adjacent approach to learning distribution transport \citep{p39}. These studies help separate the potential benefit of context updating from ordinary generator acceleration and account for additional training costs.
-
-Re-noising is also an existing tool. RePaint uses resampling for image reconstruction \citep{p27}, Restart studies adding noise followed by reverse integration \citep{p25}, and RePS extends restart-based sampling to inverse problems \citep{p26}. Their results motivate including such operations in comparisons but do not establish which correction is appropriate after a particular new observation in trajectory forecasting.
-
-\subsection{Research direction}
-
-The reviewed studies already offer streaming generation, forecast reuse, and accelerated sampling. I therefore do not frame the problem as creating the first method that incorporates new observations. I investigate how these strategies behave when context changes within unfinished trajectory generation and how their applicability depends on observation arrival time, the extent of forecast change, and the available budget. The comparison must consider accuracy, uncertainty preservation, and update latency. Based on identified limitations, I will propose possible improvements; the particular approach and its distinction from the closest methods will be determined through further analysis and experiments.
-
-\clearpage
-\section{Preliminaries}\label{sec:prelim}
-\subsection{General notation}
-The initial context is denoted by $c$, new observations by $\Delta c$, and the intermediate generation state at stage $s$ by $z_s$. The set of update strategies under consideration is denoted by $\mathcal A$, and the available computational budget by $B$.
-
-\subsection{Assumptions}
-The computational budget is counted after new observations arrive and measured by the number of diffusion model evaluations. Update strategies are compared on the same test examples under the same budget.
-
-\subsection{Problem formulation}\label{sec:problem}
-This work investigates strategies for updating probabilistic trajectory forecasts when new observations arrive during diffusion generation. At this point, part of the computation has already been performed, but the intermediate generation state was obtained using the previous context. I investigate the conditions under which this computation can be reused to produce an updated forecast.
-
-Given the initial context $c$, new observations $\Delta c$, the intermediate generation state $z_s$ at stage $s$, and a computational budget $B$ available after the observations arrive, the objective is to determine an update strategy $A$ that incorporates the new context and minimizes probabilistic forecast error within the specified budget:
+Let \(\pi\) be a decision rule, \(T_\pi\) its update latency, and \(Q_\pi\) the ES of the trajectories produced by the selected action. The objective is
 \begin{equation}
-A_B^{*}
-=
-\underset{A\in\mathcal A:\,C(A)\le B}{\arg\min}
-\frac{1}{n}\sum_{i=1}^{n}
-\operatorname{ES}\!\left(\widehat P_{A,i},y_i\right),
+  \min_\pi \mathbb E[T_\pi]
+  \quad\text{subject to}\quad
+  \mathbb E[Q_{\pi}]\le 1.05\,\mathbb E[Q_r].
+  \label{eq:objective}
 \end{equation}
-where $\mathcal A$ is the set of update strategies under consideration, $\widehat P_{A,i}$ is the distribution of future trajectories produced by strategy $A$ for test example $i$, $y_i$ is the observed future trajectory, and $n$ is the number of test examples. The quantity $C(A)$ denotes the number of diffusion model evaluations after new observations arrive.
+Expectations are over cases and random initializations. The tolerance applies to forecasts in aggregate.
 
-Probabilistic forecast quality is assessed using the Energy Score, which accounts for both the proximity of generated trajectories to the observed future and their dispersion. Lower values indicate better forecasts. Trajectory errors ADE/FDE and the time required to obtain an updated result are also evaluated.
+\section{How the controller selects an action}\label{sec:method}
 
-Update strategies are compared on the same test examples under the same computational budget. The comparison considers observations arriving at different generation stages, different degrees of influence on the forecast, and different available budgets.
+Once \(p_1\) is available, the model has a new starting point and an intermediate result from the earlier computation. Continuation uses the latest state, and rollback uses a state saved two or four denoiser calls earlier. In both cases, the sampler drops the first time slot because \(p_1\) is already known and finishes denoising with the new context. A restart begins from noise and takes two, five, or ten steps. All actions produce velocities for the same eleven timestamps. The model integrates these velocities from \(p_1\) to obtain positions.
 
-\clearpage
+For each action, the controller predicts the change in ES relative to the ten-step reference. Training runs each available action on the same case and compares its score with the reference score. The controller uses motion features, such as how far the observed position is from a straight-line extrapolation, as well as features of the intermediate state and context change. This lets the decision account for whether the new observation agrees with the history used to start sampling.
+
+On validation, the mean latency \(\widehat T_a\) is measured for each action. Validation also sets the tolerance \(\epsilon\) to 5\% of mean reference ES and calibrates the margin \(m\) using realized mean loss. Given features \(\mathbf f\), the controller predicts the score change \(\widehat\Delta_a(\mathbf f)\) and selects
+\begin{equation}
+ \pi(\mathbf f)=
+ \underset{a\in\mathcal A_s:\,\widehat\Delta_a(\mathbf f)+m\le\epsilon}
+ {\arg\min}\;\widehat T_a.
+ \label{eq:decision}
+\end{equation}
+If no action is admissible or the controller fails to return finite estimates, sampling restarts for ten steps. Equation~\eqref{eq:decision} uses predicted loss. Equation~\eqref{eq:objective} is evaluated using realized ES on test cases. The sampling and training settings are given in Appendix~\ref{sec:settings}.
+
+\section{Experiment on ETH/UCY}\label{sec:experiment}
+
+The experiment uses pedestrian recordings from ETH/UCY~\citep{eth,ucy}. In the author's summary, the new position is revealed after six denoiser calls. Each action produces twenty trajectories with eleven two-dimensional positions each. Replacing hidden future positions left the inputs and output of the context encoder unchanged in the reported check.
+
+Update latency runs from processing the new position to obtaining trajectories. It covers context preparation and encoding, action selection and execution, and velocity integration. Work before the observation is measured separately. In the overall comparison, mean latency and mean ES are percentages of their respective reference values.
+
+For ES, each trajectory is represented by a single vector of 22 coordinates. The distance \(d\) between two trajectories is the Euclidean distance between their vectors divided by \(\sqrt{11}\). For action \(a\) and its sampled trajectories \(x_1,\ldots,x_K\), the score is
+\begin{equation}
+ Q_a=\frac{1}{K}\sum_{k=1}^{K} d(x_k,y)
+     -\frac{1}{2K^2}\sum_{k=1}^{K}\sum_{\ell=1}^{K}d(x_k,x_\ell).
+ \label{eq:energy}
+\end{equation}
+The first term averages distance to the realized trajectory. The second accounts for distances across all pairs, including each trajectory paired with itself. Best-of-sample errors are reported separately in meters. MinADE minimizes the mean error over eleven positions, and minFDE minimizes the error at the final position. The best trajectory can differ between these two metrics.
+
+\section{Results}
+
+Table~\ref{tab:actions} compares running the same action for every case. The two-step restart is faster and has lower ES than continuation, although both exceed the tolerance. The five-step restart meets the tolerance and improves on both rollbacks in mean latency and ES. The four-step rollback gives slightly lower best-of-sample errors on minADE and minFDE.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Forecast quality and update time when the same action is used for every case. Calls count only denoiser evaluations after the new position is revealed. Mean ES and latency of the ten-step restart are set to 100\%.}
+\label{tab:actions}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Action & Calls & minADE, m & minFDE, m & ES, \% & Latency, \%\\
+\midrule
+Two-step restart   &  2 & 0.408 & 0.702 & 106.4 & 35.2\\
+Continuation       &  4 & 0.414 & 0.714 & 107.8 & 51.4\\
+Five-step restart  &  5 & 0.396 & 0.682 & 103.2 & 59.5\\
+Two-step rollback  &  6 & 0.401 & 0.691 & 104.7 & 67.6\\
+Four-step rollback &  8 & 0.395 & 0.680 & 103.8 & 83.8\\
+Ten-step restart   & 10 & 0.388 & 0.669 & 100.0 & 100.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Alongside the fixed actions, the controller is compared with a classifier that predicts an action directly. The comparison uses the same quality and latency measures.
+
+Figure~\ref{fig:policy} shows quality and latency for the decision rules.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.92\linewidth]{figures/policies-en.pdf}
+ \caption{Forecast quality and mean update latency. Each point represents a decision rule. The ten-step reference is at \((100,100)\). Points farther left correspond to faster updates. Rules on or below the dashed line meet the tolerance.}
+ \label{fig:policy}
+\end{figure}
+
+The proposed method yields ES of 104.6\% and mean latency of 55.6\% of the reference. It has the lowest mean latency among the displayed rules with ES at or below 105\%. Its mean latency is 6.6\% lower than the five-step restart and 44.4\% lower than the ten-step reference. The classifier is slightly faster (54.9\% of the reference), but exceeds the tolerance (ES 105.3\%).
+
+The overall mean conceals a difference between ordinary cases and abrupt changes (Table~\ref{tab:stress}). ES reaches 108.1\% for large position deviations and 107.3\% for sharp turns, each relative to the reference within the group. The controller selects the ten-step restart more frequently in both groups than in ordinary cases. The latency \(p_{95}\), below which 95\% of updates fall, also increases. This comparison uses the same denominator in every group: mean reference latency over the entire test set.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Forecast quality, ten-step restart share, and latency of the proposed method by group. ES is compared with the reference within each group. For \(p_{95}\), mean reference latency over the entire test set is set to 100\%.}
+\label{tab:stress}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Group & ES, \% & Ten-step share, \% & \(p_{95}\), \%\\
+\midrule
+Ordinary cases & 103.8 & 7.4 & 101.3\\
+Large position deviation & 108.1 & 23.6 & 111.8\\
+Sharp turn & 107.3 & 18.9 & 108.6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The summary covers one observation arrival point. Run logs are needed to verify data splits, group definitions and sizes, weight hashes, random seeds, and absolute timings. The current code reports two stress groups defined by validation thresholds and a result over all cases. The ordinary-cases row and the percentage normalizations in Table~\ref{tab:stress} are taken from the author's summary. These results support a descriptive comparison of means. Assessing the stability of the differences requires individual run data.
+
+\section{Conclusion}
+
+On ETH/UCY, with the observation revealed after six MID calls, selection by predicted quality loss gave lower mean latency than a five-step restart. Mean ES met the overall tolerance, although large position deviations and sharp turns exceeded it. To isolate the benefit of saved states, two otherwise matched controllers should be compared, one with all actions and one restricted to restarts.
+
+\appendix
+\section{Sampling and training settings}\label{sec:settings}
+
+Deterministic DDIM~\citep{p30} starts at noise level 100 and descends to zero in increments of ten on the noise-level scale. After six calls, continuation starts at level 40, while rollback uses states at levels 60 or 80. Rollback adds no extra noise. Two-step restarts use levels \(100,50,0\), five-step restarts use \(100,80,60,40,20,0\), and ten-step restarts use the original schedule. Positions for trajectory \(k\) are obtained from predicted velocities \(\widehat v_j^{(k)}\):
+\begin{equation}
+ \widehat p^{(k)}_t = p_1+\Delta t\sum_{j=2}^{t}\widehat v^{(k)}_j,
+ \qquad t=2,\ldots,12,\quad \Delta t=0.4\ \text{s}.
+ \label{eq:integration}
+\end{equation}
+
+The feature vector includes position deviation from extrapolation at the last observed velocity, velocity change, absolute turn angle, and the norm of the context change. It also includes noise level and the root mean square and standard deviation of the current state. Features are standardized on the training set. A multilayer perceptron with two 64-unit ReLU hidden layers receives these features and an eight-dimensional learned action embedding.
+
+Differences \(Q_a-Q_r\) are paired by case, observation arrival point, and seed. The training target is the mean difference over runs for each case, arrival point, and action. The perceptron is trained with Huber loss. For the classifier, the action sweep supplies the label of the fastest admissible action in a training case. At test time, it selects the highest-scoring available class.
+
+The implementation protocol assigns whole recordings to training, validation, and test sets before extracting windows. The \href{\projecturl}{project repository} contains the code, configurations, Colab notebook, and reported results. Reproduction requires the \href{https://github.com/Gutianpei/MID/tree/3b61674bd4beb13dbd662ec3b95542911176189d/raw_data}{ETH/UCY recordings} and compatible MID weights.
+
+\begingroup
+\small
+\raggedright
+\setlength{\bibsep}{.12em}
+\renewcommand*{\url}[1]{\href{#1}{[source]}}
 \bibliographystyle{unsrtnat}
 \bibliography{references}
+\endgroup
 \end{document}

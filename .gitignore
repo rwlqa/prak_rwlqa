@@ -7,3 +7,50 @@
 /paper/*.blg
 /paper/*.out
 /paper/*.synctex.gz
+/results/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+
+# Local packaging and environments
+/build/
+/dist/
+/.venv/
+/venv/
+.ipynb_checkpoints/
+*.pyc
+# Model and data artifacts are supplied separately
+*.pt
+*.pth
+*.ckpt
+*.pkl
+/data/
+/checkpoints/
+# Additional TeX build artifacts
+/paper/*.fls
+/paper/*.fdb_latexmk
+
+# Credentials and editor metadata
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+*~
+*.swp
+
+# Build/cache files in all document directories; retain final PDFs
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.nav
+*.snm
+*.toc
+.ruff_cache/
+.mypy_cache/

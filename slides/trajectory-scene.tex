@@ -1,0 +1,22 @@
+% Schematic redraw of the author's sketch; no experimental coordinates.
+\begin{tikzpicture}[x=\TrajectoryUnit,y=1cm,>=Stealth,line cap=round,line join=round]
+\path[use as bounding box] (0,0) rectangle (8.05,4.08);
+\draw[Ink,thick,densely dashed] (.28,1.17) to[out=41,in=208] (1.48,2.06)
+ to[out=24,in=178] (2.92,2.14) to[out=-2,in=180] (3.62,2.16)
+ to[out=7,in=230] (4.35,2.31) to[out=68,in=192] (6.87,3.93);
+\draw[red!72!Ink,very thick] (3.62,2.16) to[out=5,in=186] (7.38,2.45);
+\draw[Signal,very thick] (4.35,2.31) to[out=62,in=205] (7.48,3.72);
+\fill[Ink] (3.62,2.16) circle (2pt);
+\fill[Ink] (4.35,2.31) circle (2pt);
+\node[font=\small,anchor=north] at (3.60,2.04) {\(p_0\)};
+\node[font=\small,anchor=north] at (4.44,2.10) {\(p_1\)};
+\node[font=\scriptsize,align=center] at (2.67,1.39) {Начало\\расчёта};
+\node[font=\scriptsize,align=center] at (5.38,1.41) {Новая\\позиция};
+
+\draw[Ink,densely dashed,thick] (.25,.85)--(.92,.85);
+\node[font=\scriptsize,anchor=west] at (1.09,.85) {Фактический путь};
+\draw[red!72!Ink,very thick] (.25,.52)--(.92,.52);
+\node[font=\scriptsize,anchor=west] at (1.09,.52) {Прогноз без обновления};
+\draw[Signal,very thick] (.25,.19)--(.92,.19);
+\node[font=\scriptsize,anchor=west] at (1.09,.19) {Прогноз с новой позицией};
+\end{tikzpicture}

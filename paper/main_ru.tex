@@ -1,919 +1,159 @@
-% Embedded dependencies for the standalone Codex LaTeX editor.
-\begin{filecontents*}{neurips_2025.sty}
-% partial rewrite of the LaTeX2e package for submissions to the
-% Conference on Neural Information Processing Systems (NeurIPS):
-%
-% - uses more LaTeX conventions
-% - line numbers at submission time replaced with aligned numbers from
-%   lineno package
-% - \nipsfinalcopy replaced with [final] package option
-% - automatically loads times package for authors
-% - loads natbib automatically; this can be suppressed with the
-%   [nonatbib] package option
-% - adds foot line to first page identifying the conference
-% - adds preprint option for submission to e.g. arXiv
-% - conference acronym modified
-% - update foot line to display the track name
-%
-% Roman Garnett (garnett@wustl.edu) and the many authors of
-% nips15submit_e.sty, including MK and drstrip@sandia
-%
-% last revision: April 2025
-
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{neurips_2025}[2025/05/01 NeurIPS 2025 submission/camera-ready style file]
-
-% declare final option, which creates camera-ready copy
-\newif\if@neuripsfinal\@neuripsfinalfalse
-\DeclareOption{final}{
-  \@neuripsfinaltrue
-  \@anonymousfalse
-}
-
-% declare nonatbib option, which does not load natbib in case of
-% package clash (users can pass options to natbib via
-% \PassOptionsToPackage)
-\newif\if@natbib\@natbibtrue
-\DeclareOption{nonatbib}{
-  \@natbibfalse
-}
-
-% declare preprint option, which creates a preprint version ready for
-% upload to, e.g., arXiv
-\newif\if@preprint\@preprintfalse
-\DeclareOption{preprint}{
-  \@preprinttrue
-  \@anonymousfalse
-}
-
-% determine the track of the paper in camera-ready mode
-\newif\if@main\@maintrue
-\DeclareOption{main}{
-  \@maintrue
-  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear).}
-}
-\newif\if@position\@positionfalse
-\DeclareOption{position}{
-  \@positiontrue
-  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Position Paper Track.}
-}
-\newif\if@dandb\@dandbfalse
-\DeclareOption{dandb}{
-  \@dandbtrue
-  \@anonymousfalse
-  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Track on Datasets and Benchmarks.}
-}
-\newif\if@creativeai\@creativeaifalse
-\DeclareOption{creativeai}{
-  \@creativeaitrue
-  \@anonymousfalse
-  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Creative AI Track.}
-}
-
-% For anonymous or non-anonymous
-\newif\if@anonymous\@anonymoustrue
-
-% For workshop papers
-\newcommand{\@workshoptitle}{}
-\newcommand{\workshoptitle}[1]{\renewcommand{\@workshoptitle}{#1}}
-
-\newif\if@workshop\@workshopfalse
-\DeclareOption{sglblindworkshop}{
-  \@workshoptrue
-  \@anonymousfalse
-  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Workshop: \@workshoptitle.}
-}
-\DeclareOption{dblblindworkshop}{
-  \@workshoptrue
-  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Workshop: \@workshoptitle.}
-}
-
-\ProcessOptions\relax
-
-% fonts
-\renewcommand{\rmdefault}{ptm}
-\renewcommand{\sfdefault}{phv}
-
-% change this every year for notice string at bottom
-\newcommand{\@neuripsordinal}{39th}
-\newcommand{\@neuripsyear}{2025}
-\newcommand{\@neuripslocation}{San Diego}
-
-% acknowledgments
-\usepackage{environ}
-\newcommand{\acksection}{\section*{Acknowledgments and Disclosure of Funding}}
-\NewEnviron{ack}{%
-  \acksection
-  \BODY
-}
-
-
-% load natbib unless told otherwise
-\if@natbib
-  \RequirePackage{natbib}
-\fi
-
-% set page geometry
-\usepackage[verbose=true,letterpaper]{geometry}
-\AtBeginDocument{
-  \newgeometry{
-    textheight=9in,
-    textwidth=5.5in,
-    top=1in,
-    headheight=12pt,
-    headsep=25pt,
-    footskip=30pt
-  }
-  \@ifpackageloaded{fullpage}
-    {\PackageWarning{neurips_2025}{fullpage package not allowed! Overwriting formatting.}}
-    {}
-}
-
-\widowpenalty=10000
-\clubpenalty=10000
-\flushbottom
-\sloppy
-
-
-% font sizes with reduced leading
-\renewcommand{\normalsize}{%
-  \@setfontsize\normalsize\@xpt\@xipt
-  \abovedisplayskip      7\p@ \@plus 2\p@ \@minus 5\p@
-  \abovedisplayshortskip \z@ \@plus 3\p@
-  \belowdisplayskip      \abovedisplayskip
-  \belowdisplayshortskip 4\p@ \@plus 3\p@ \@minus 3\p@
-}
-\normalsize
-\renewcommand{\small}{%
-  \@setfontsize\small\@ixpt\@xpt
-  \abovedisplayskip      6\p@ \@plus 1.5\p@ \@minus 4\p@
-  \abovedisplayshortskip \z@  \@plus 2\p@
-  \belowdisplayskip      \abovedisplayskip
-  \belowdisplayshortskip 3\p@ \@plus 2\p@   \@minus 2\p@
-}
-\renewcommand{\footnotesize}{\@setfontsize\footnotesize\@ixpt\@xpt}
-\renewcommand{\scriptsize}{\@setfontsize\scriptsize\@viipt\@viiipt}
-\renewcommand{\tiny}{\@setfontsize\tiny\@vipt\@viipt}
-\renewcommand{\large}{\@setfontsize\large\@xiipt{14}}
-\renewcommand{\Large}{\@setfontsize\Large\@xivpt{16}}
-\renewcommand{\LARGE}{\@setfontsize\LARGE\@xviipt{20}}
-\renewcommand{\huge}{\@setfontsize\huge\@xxpt{23}}
-\renewcommand{\Huge}{\@setfontsize\Huge\@xxvpt{28}}
-
-% sections with less space
-\providecommand{\section}{}
-\renewcommand{\section}{%
-  \@startsection{section}{1}{\z@}%
-                {-2.0ex \@plus -0.5ex \@minus -0.2ex}%
-                { 1.5ex \@plus  0.3ex \@minus  0.2ex}%
-                {\large\bf\raggedright}%
-}
-\providecommand{\subsection}{}
-\renewcommand{\subsection}{%
-  \@startsection{subsection}{2}{\z@}%
-                {-1.8ex \@plus -0.5ex \@minus -0.2ex}%
-                { 0.8ex \@plus  0.2ex}%
-                {\normalsize\bf\raggedright}%
-}
-\providecommand{\subsubsection}{}
-\renewcommand{\subsubsection}{%
-  \@startsection{subsubsection}{3}{\z@}%
-                {-1.5ex \@plus -0.5ex \@minus -0.2ex}%
-                { 0.5ex \@plus  0.2ex}%
-                {\normalsize\bf\raggedright}%
-}
-\providecommand{\paragraph}{}
-\renewcommand{\paragraph}{%
-  \@startsection{paragraph}{4}{\z@}%
-                {1.5ex \@plus 0.5ex \@minus 0.2ex}%
-                {-1em}%
-                {\normalsize\bf}%
-}
-\providecommand{\subparagraph}{}
-\renewcommand{\subparagraph}{%
-  \@startsection{subparagraph}{5}{\z@}%
-                {1.5ex \@plus 0.5ex \@minus 0.2ex}%
-                {-1em}%
-                {\normalsize\bf}%
-}
-\providecommand{\subsubsubsection}{}
-\renewcommand{\subsubsubsection}{%
-  \vskip5pt{\noindent\normalsize\rm\raggedright}%
-}
-
-% float placement
-\renewcommand{\topfraction      }{0.85}
-\renewcommand{\bottomfraction   }{0.4}
-\renewcommand{\textfraction     }{0.1}
-\renewcommand{\floatpagefraction}{0.7}
-
-\newlength{\@neuripsabovecaptionskip}\setlength{\@neuripsabovecaptionskip}{7\p@}
-\newlength{\@neuripsbelowcaptionskip}\setlength{\@neuripsbelowcaptionskip}{\z@}
-
-\setlength{\abovecaptionskip}{\@neuripsabovecaptionskip}
-\setlength{\belowcaptionskip}{\@neuripsbelowcaptionskip}
-
-% swap above/belowcaptionskip lengths for tables
-\renewenvironment{table}
-  {\setlength{\abovecaptionskip}{\@neuripsbelowcaptionskip}%
-   \setlength{\belowcaptionskip}{\@neuripsabovecaptionskip}%
-   \@float{table}}
-  {\end@float}
-
-% footnote formatting
-\setlength{\footnotesep }{6.65\p@}
-\setlength{\skip\footins}{9\p@ \@plus 4\p@ \@minus 2\p@}
-\renewcommand{\footnoterule}{\kern-3\p@ \hrule width 12pc \kern 2.6\p@}
-\setcounter{footnote}{0}
-
-% paragraph formatting
-\setlength{\parindent}{\z@}
-\setlength{\parskip  }{5.5\p@}
-
-% list formatting
-\setlength{\topsep       }{4\p@ \@plus 1\p@   \@minus 2\p@}
-\setlength{\partopsep    }{1\p@ \@plus 0.5\p@ \@minus 0.5\p@}
-\setlength{\itemsep      }{2\p@ \@plus 1\p@   \@minus 0.5\p@}
-\setlength{\parsep       }{2\p@ \@plus 1\p@   \@minus 0.5\p@}
-\setlength{\leftmargin   }{3pc}
-\setlength{\leftmargini  }{\leftmargin}
-\setlength{\leftmarginii }{2em}
-\setlength{\leftmarginiii}{1.5em}
-\setlength{\leftmarginiv }{1.0em}
-\setlength{\leftmarginv  }{0.5em}
-\def\@listi  {\leftmargin\leftmargini}
-\def\@listii {\leftmargin\leftmarginii
-              \labelwidth\leftmarginii
-              \advance\labelwidth-\labelsep
-              \topsep  2\p@ \@plus 1\p@    \@minus 0.5\p@
-              \parsep  1\p@ \@plus 0.5\p@ \@minus 0.5\p@
-              \itemsep \parsep}
-\def\@listiii{\leftmargin\leftmarginiii
-              \labelwidth\leftmarginiii
-              \advance\labelwidth-\labelsep
-              \topsep    1\p@ \@plus 0.5\p@ \@minus 0.5\p@
-              \parsep    \z@
-              \partopsep 0.5\p@ \@plus 0\p@ \@minus 0.5\p@
-              \itemsep \topsep}
-\def\@listiv {\leftmargin\leftmarginiv
-              \labelwidth\leftmarginiv
-              \advance\labelwidth-\labelsep}
-\def\@listv  {\leftmargin\leftmarginv
-              \labelwidth\leftmarginv
-              \advance\labelwidth-\labelsep}
-\def\@listvi {\leftmargin\leftmarginvi
-              \labelwidth\leftmarginvi
-              \advance\labelwidth-\labelsep}
-
-% create title
-\providecommand{\maketitle}{}
-\renewcommand{\maketitle}{%
-  \par
-  \begingroup
-    \renewcommand{\thefootnote}{\fnsymbol{footnote}}
-    % for perfect author name centering
-    \renewcommand{\@makefnmark}{\hbox to \z@{$^{\@thefnmark}$\hss}}
-    % The footnote-mark was overlapping the footnote-text,
-    % added the following to fix this problem               (MK)
-    \long\def\@makefntext##1{%
-      \parindent 1em\noindent
-      \hbox to 1.8em{\hss $\m@th ^{\@thefnmark}$}##1
-    }
-    \thispagestyle{empty}
-    \@maketitle
-    \@thanks
-    \@notice
-  \endgroup
-  \let\maketitle\relax
-  \let\thanks\relax
-}
-
-% rules for title box at top of first page
-\newcommand{\@toptitlebar}{
-  \hrule height 4\p@
-  \vskip 0.25in
-  \vskip -\parskip%
-}
-\newcommand{\@bottomtitlebar}{
-  \vskip 0.29in
-  \vskip -\parskip
-  \hrule height 1\p@
-  \vskip 0.09in%
-}
-
-% create title (includes both anonymized and non-anonymized versions)
-\providecommand{\@maketitle}{}
-\renewcommand{\@maketitle}{%
-  \vbox{%
-    \hsize\textwidth
-    \linewidth\hsize
-    \vskip 0.1in
-    \@toptitlebar
-    \centering
-    {\LARGE\bf \@title\par}
-    \@bottomtitlebar
-    \if@anonymous
-      \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}
-        Anonymous Author(s) \\
-        Affiliation \\
-        Address \\
-        \texttt{email} \\
-      \end{tabular}%
-    \else
-      \def\And{%
-        \end{tabular}\hfil\linebreak[0]\hfil%
-        \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\ignorespaces%
-      }
-      \def\AND{%
-        \end{tabular}\hfil\linebreak[4]\hfil%
-        \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\ignorespaces%
-      }
-      \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\@author\end{tabular}%
-    \fi
-    \vskip 0.3in \@minus 0.1in
-  }
-}
-
-% add conference notice to bottom of first page
-\newcommand{\ftype@noticebox}{8}
-\newcommand{\@notice}{%
-  % give a bit of extra room back to authors on first page
-  \enlargethispage{2\baselineskip}%
-  \@float{noticebox}[b]%
-    \footnotesize\@noticestring%
-  \end@float%
-}
-
-% abstract styling
-\renewenvironment{abstract}%
-{%
-  \vskip 0.075in%
-  \centerline%
-  {\large\bf Abstract}%
-  \vspace{0.5ex}%
-  \begin{quote}%
-}
-{
-  \par%
-  \end{quote}%
-  \vskip 1ex%
-}
-
-% For the paper checklist
-\newcommand{\answerYes}[1][]{\textcolor{blue}{[Yes] #1}}
-\newcommand{\answerNo}[1][]{\textcolor{orange}{[No] #1}}
-\newcommand{\answerNA}[1][]{\textcolor{gray}{[NA] #1}}
-\newcommand{\answerTODO}[1][]{\textcolor{red}{\bf [TODO]}}
-\newcommand{\justificationTODO}[1][]{\textcolor{red}{\bf [TODO]}}
-
-% handle tweaks for camera-ready copy vs. submission copy
-\if@preprint
-  \newcommand{\@noticestring}{%
-    Preprint.%
-  }
-\else
-  \if@neuripsfinal
-    \newcommand{\@noticestring}{
-      \@trackname
-    }
-  \else
-    \newcommand{\@noticestring}{%
-      Submitted to \@neuripsordinal\/ Conference on Neural Information
-      Processing Systems (NeurIPS \@neuripsyear). Do not distribute.%
-    }
-
-    % hide the acknowledgements
-    \NewEnviron{hide}{}
-    \let\ack\hide
-    \let\endack\endhide
-
-    % line numbers for submission
-    \RequirePackage{lineno}
-    \linenumbers
-
-    % fix incompatibilities between lineno and amsmath, if required, by
-    % transparently wrapping linenomath environments around amsmath
-    % environments
-    \AtBeginDocument{%
-      \@ifpackageloaded{amsmath}{%
-        \newcommand*\patchAmsMathEnvironmentForLineno[1]{%
-          \expandafter\let\csname old#1\expandafter\endcsname\csname #1\endcsname
-          \expandafter\let\csname oldend#1\expandafter\endcsname\csname end#1\endcsname
-          \renewenvironment{#1}%
-                          {\linenomath\csname old#1\endcsname}%
-                          {\csname oldend#1\endcsname\endlinenomath}%
-        }%
-        \newcommand*\patchBothAmsMathEnvironmentsForLineno[1]{%
-          \patchAmsMathEnvironmentForLineno{#1}%
-          \patchAmsMathEnvironmentForLineno{#1*}%
-        }%
-        \patchBothAmsMathEnvironmentsForLineno{equation}%
-        \patchBothAmsMathEnvironmentsForLineno{align}%
-        \patchBothAmsMathEnvironmentsForLineno{flalign}%
-        \patchBothAmsMathEnvironmentsForLineno{alignat}%
-        \patchBothAmsMathEnvironmentsForLineno{gather}%
-        \patchBothAmsMathEnvironmentsForLineno{multline}%
-      }
-      {}
-    }
-  \fi
-\fi
-
-
-\endinput
-
-
-\end{filecontents*}
-\begin{filecontents*}{references.bib}
-@misc{p01,
-  title = {{Streaming Diffusion Policy: Fast Policy Synthesis with Variable Noise Diffusion Models}},
-  author = {Høeg, Sigmund H. and Du, Yilun and Egeland, Olav},
-  year = {2024},
-  eprint = {2406.04806},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2406.04806},
-  url = {https://arxiv.org/abs/2406.04806}
-}
-
-@misc{p02,
-  title = {{CL-DiffPhyCon: Closed-loop Diffusion Control of Complex Physical Systems}},
-  author = {Wei, Long and Feng, Haodong and Yang, Yuchen and Feng, Ruiqi and Hu, Peiyan and Zheng, Xiang and Zhang, Tao and Fan, Dixia and Wu, Tailin},
-  year = {2024},
-  eprint = {2408.03124},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2408.03124},
-  url = {https://arxiv.org/abs/2408.03124}
-}
-
-@misc{p03,
-  title = {{Accelerated Sequential Flow Matching: A Bayesian Filtering Perspective}},
-  author = {Huang, Yinan and Hsu, Hans Hao-Hsun and Wang, Junran and Dai, Bo and Li, Pan},
-  year = {2026},
-  eprint = {2602.05319},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2602.05319},
-  url = {https://arxiv.org/abs/2602.05319}
-}
-
-@misc{p04,
-  title = {{Real-Time Iteration Scheme for Diffusion Policy}},
-  author = {Duan, Yufei and Yin, Hang and Kragic, Danica},
-  year = {2025},
-  eprint = {2508.05396},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2508.05396},
-  url = {https://arxiv.org/abs/2508.05396}
-}
-
-@misc{p05,
-  title = {{Diffusion Forcing: Next-token Prediction Meets Full-Sequence Diffusion}},
-  author = {Chen, Boyuan and Monso, Diego Marti and Du, Yilun and Simchowitz, Max and Tedrake, Russ and Sitzmann, Vincent},
-  year = {2024},
-  eprint = {2407.01392},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2407.01392},
-  url = {https://arxiv.org/abs/2407.01392}
-}
-
-@misc{p06,
-  title = {{Real-Time Execution of Action Chunking Flow Policies}},
-  author = {Black, Kevin and Galliker, Manuel Y. and Levine, Sergey},
-  year = {2025},
-  eprint = {2506.07339},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2506.07339},
-  url = {https://arxiv.org/abs/2506.07339}
-}
-
-@misc{p07,
-  title = {{Reactive Diffusion Policy: Slow-Fast Visual-Tactile Policy Learning for Contact-Rich Manipulation}},
-  author = {Xue, Han and Ren, Jieji and Chen, Wendi and Zhang, Gu and Fang, Yuan and Gu, Guoying and Xu, Huazhe and Lu, Cewu},
-  year = {2025},
-  eprint = {2503.02881},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2503.02881},
-  url = {https://arxiv.org/abs/2503.02881}
-}
-
-@misc{p08,
-  title = {{FA-RDP: A Frequency-Adaptive Reactive Diffusion Policy for Contact-Rich Manipulation}},
-  author = {Zhuo, Lifeng and Chen, Wendi and Xue, Han and Tang, Shirun and Lv, Jun and Lu, Cewu and Wen, Chuan},
-  year = {2026},
-  eprint = {2607.28596},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2607.28596},
-  url = {https://arxiv.org/abs/2607.28596}
-}
-
-@misc{p09,
-  title = {{Stochastic Trajectory Prediction via Motion Indeterminacy Diffusion}},
-  author = {Gu, Tianpei and Chen, Guangyi and Li, Junlong and Lin, Chunze and Rao, Yongming and Zhou, Jie and Lu, Jiwen},
-  year = {2022},
-  eprint = {2203.13777},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2203.13777},
-  url = {https://arxiv.org/abs/2203.13777}
-}
-
-@misc{p10,
-  title = {{Leapfrog Diffusion Model for Stochastic Trajectory Prediction}},
-  author = {Mao, Weibo and Xu, Chenxin and Zhu, Qi and Chen, Siheng and Wang, Yanfeng},
-  year = {2023},
-  eprint = {2303.10895},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2303.10895},
-  url = {https://arxiv.org/abs/2303.10895}
-}
-
-@misc{p11,
-  title = {{MotionDiffuser: Controllable Multi-Agent Motion Prediction using Diffusion}},
-  author = {Jiang, Chiyu Max and Cornman, Andre and Park, Cheolho and Sapp, Ben and Zhou, Yin and Anguelov, Dragomir},
-  year = {2023},
-  eprint = {2306.03083},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2306.03083},
-  url = {https://arxiv.org/abs/2306.03083}
-}
-
-@misc{p12,
-  title = {{DiffTraj: Generating GPS Trajectory with Diffusion Probabilistic Model}},
-  author = {Zhu, Yuanshao and Ye, Yongchao and Zhang, Shiyao and Zhao, Xiangyu and Yu, James J. Q.},
-  year = {2023},
-  eprint = {2304.11582},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2304.11582},
-  url = {https://arxiv.org/abs/2304.11582}
-}
-
-@misc{p13,
-  title = {{Diffusion-Based Planning for Autonomous Driving with Flexible Guidance}},
-  author = {Zheng, Yinan and Liang, Ruiming and Zheng, Kexin and Zheng, Jinliang and Mao, Liyuan and Li, Jianxiong and Gu, Weihao and Ai, Rui and Li, Shengbo Eben and Zhan, Xianyuan and Liu, Jingjing},
-  year = {2025},
-  eprint = {2501.15564},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2501.15564},
-  url = {https://arxiv.org/abs/2501.15564}
-}
-
-@misc{p14,
-  title = {{Planning with Diffusion for Flexible Behavior Synthesis}},
-  author = {Janner, Michael and Du, Yilun and Tenenbaum, Joshua B. and Levine, Sergey},
-  year = {2022},
-  eprint = {2205.09991},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2205.09991},
-  url = {https://arxiv.org/abs/2205.09991}
-}
-
-@misc{p15,
-  title = {{Is Conditional Generative Modeling all you need for Decision-Making?}},
-  author = {Ajay, Anurag and Du, Yilun and Gupta, Abhi and Tenenbaum, Joshua and Jaakkola, Tommi and Agrawal, Pulkit},
-  year = {2022},
-  eprint = {2211.15657},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2211.15657},
-  url = {https://arxiv.org/abs/2211.15657}
-}
-
-@misc{p16,
-  title = {{AdaptDiffuser: Diffusion Models as Adaptive Self-evolving Planners}},
-  author = {Liang, Zhixuan and Mu, Yao and Ding, Mingyu and Ni, Fei and Tomizuka, Masayoshi and Luo, Ping},
-  year = {2023},
-  eprint = {2302.01877},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2302.01877},
-  url = {https://arxiv.org/abs/2302.01877}
-}
-
-@misc{p17,
-  title = {{Diffusion Policy: Visuomotor Policy Learning via Action Diffusion}},
-  author = {Chi, Cheng and Xu, Zhenjia and Feng, Siyuan and Cousineau, Eric and Du, Yilun and Burchfiel, Benjamin and Tedrake, Russ and Song, Shuran},
-  year = {2023},
-  eprint = {2303.04137},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2303.04137},
-  url = {https://arxiv.org/abs/2303.04137}
-}
-
-@misc{p18,
-  title = {{DiffPhyCon: A Generative Approach to Control Complex Physical Systems}},
-  author = {Wei, Long and Hu, Peiyan and Feng, Ruiqi and Feng, Haodong and Du, Yixuan and Zhang, Tao and Wang, Rui and Wang, Yue and Ma, Zhi-Ming and Wu, Tailin},
-  year = {2024},
-  eprint = {2407.06494},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2407.06494},
-  url = {https://arxiv.org/abs/2407.06494}
-}
-
-@misc{p19,
-  title = {{CSDI: Conditional Score-based Diffusion Models for Probabilistic Time Series Imputation}},
-  author = {Tashiro, Yusuke and Song, Jiaming and Song, Yang and Ermon, Stefano},
-  year = {2021},
-  eprint = {2107.03502},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2107.03502},
-  url = {https://arxiv.org/abs/2107.03502}
-}
-
-@misc{p20,
-  title = {{Autoregressive Denoising Diffusion Models for Multivariate Probabilistic Time Series Forecasting}},
-  author = {Rasul, Kashif and Seward, Calvin and Schuster, Ingmar and Vollgraf, Roland},
-  year = {2021},
-  eprint = {2101.12072},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2101.12072},
-  url = {https://arxiv.org/abs/2101.12072}
-}
-
-@misc{p21,
-  title = {{Non-autoregressive Conditional Diffusion Models for Time Series Prediction}},
-  author = {Shen, Lifeng and Kwok, James},
-  year = {2023},
-  eprint = {2306.05043},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2306.05043},
-  url = {https://arxiv.org/abs/2306.05043}
-}
-
-@misc{p22,
-  title = {{Score-based Data Assimilation}},
-  author = {Rozet, François and Louppe, Gilles},
-  year = {2023},
-  eprint = {2306.10574},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2306.10574},
-  url = {https://arxiv.org/abs/2306.10574}
-}
-
-@misc{p23,
-  title = {{Diffusion-based Time Series Imputation and Forecasting with Structured State Space Models}},
-  author = {Alcaraz, Juan Miguel Lopez and Strodthoff, Nils},
-  year = {2022},
-  eprint = {2208.09399},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2208.09399},
-  url = {https://arxiv.org/abs/2208.09399}
-}
-
-@misc{p24,
-  title = {{Predict, Refine, Synthesize: Self-Guiding Diffusion Models for Probabilistic Time Series Forecasting}},
-  author = {Kollovieh, Marcel and Ansari, Abdul Fatir and Bohlke-Schneider, Michael and Zschiegner, Jasper and Wang, Hao and Wang, Yuyang},
-  year = {2023},
-  eprint = {2307.11494},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2307.11494},
-  url = {https://arxiv.org/abs/2307.11494}
-}
-
-@misc{p25,
-  title = {{Restart Sampling for Improving Generative Processes}},
-  author = {Xu, Yilun and Deng, Mingyang and Cheng, Xiang and Tian, Yonglong and Liu, Ziming and Jaakkola, Tommi},
-  year = {2023},
-  eprint = {2306.14878},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2306.14878},
-  url = {https://arxiv.org/abs/2306.14878}
-}
-
-@misc{p26,
-  title = {{Solving Diffusion Inverse Problems with Restart Posterior Sampling}},
-  author = {Ahmed, Bilal and Makin, Joseph G.},
-  year = {2025},
-  eprint = {2511.20705},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2511.20705},
-  url = {https://arxiv.org/abs/2511.20705}
-}
-
-@misc{p27,
-  title = {{RePaint: Inpainting using Denoising Diffusion Probabilistic Models}},
-  author = {Lugmayr, Andreas and Danelljan, Martin and Romero, Andres and Yu, Fisher and Timofte, Radu and Van Gool, Luc},
-  year = {2022},
-  eprint = {2201.09865},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2201.09865},
-  url = {https://arxiv.org/abs/2201.09865}
-}
-
-@misc{p28,
-  title = {{Diffusion Posterior Sampling for General Noisy Inverse Problems}},
-  author = {Chung, Hyungjin and Kim, Jeongsol and Mccann, Michael T. and Klasky, Marc L. and Ye, Jong Chul},
-  year = {2022},
-  eprint = {2209.14687},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2209.14687},
-  url = {https://arxiv.org/abs/2209.14687}
-}
-
-@misc{p29,
-  title = {{Denoising Diffusion Restoration Models}},
-  author = {Kawar, Bahjat and Elad, Michael and Ermon, Stefano and Song, Jiaming},
-  year = {2022},
-  eprint = {2201.11793},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2201.11793},
-  url = {https://arxiv.org/abs/2201.11793}
-}
-
-@misc{p30,
-  title = {{Denoising Diffusion Implicit Models}},
-  author = {Song, Jiaming and Meng, Chenlin and Ermon, Stefano},
-  year = {2020},
-  eprint = {2010.02502},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2010.02502},
-  url = {https://arxiv.org/abs/2010.02502}
-}
-
-@misc{p31,
-  title = {{DPM-Solver: A Fast ODE Solver for Diffusion Probabilistic Model Sampling in Around 10 Steps}},
-  author = {Lu, Cheng and Zhou, Yuhao and Bao, Fan and Chen, Jianfei and Li, Chongxuan and Zhu, Jun},
-  year = {2022},
-  eprint = {2206.00927},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2206.00927},
-  url = {https://arxiv.org/abs/2206.00927}
-}
-
-@misc{p32,
-  title = {{DPM-Solver++: Fast Solver for Guided Sampling of Diffusion Probabilistic Models}},
-  author = {Lu, Cheng and Zhou, Yuhao and Bao, Fan and Chen, Jianfei and Li, Chongxuan and Zhu, Jun},
-  year = {2022},
-  eprint = {2211.01095},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2211.01095},
-  url = {https://arxiv.org/abs/2211.01095}
-}
-
-@misc{p33,
-  title = {{UniPC: A Unified Predictor-Corrector Framework for Fast Sampling of Diffusion Models}},
-  author = {Zhao, Wenliang and Bai, Lujia and Rao, Yongming and Zhou, Jie and Lu, Jiwen},
-  year = {2023},
-  eprint = {2302.04867},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2302.04867},
-  url = {https://arxiv.org/abs/2302.04867}
-}
-
-@misc{p34,
-  title = {{Consistency Models}},
-  author = {Song, Yang and Dhariwal, Prafulla and Chen, Mark and Sutskever, Ilya},
-  year = {2023},
-  eprint = {2303.01469},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2303.01469},
-  url = {https://arxiv.org/abs/2303.01469}
-}
-
-@misc{p35,
-  title = {{Progressive Distillation for Fast Sampling of Diffusion Models}},
-  author = {Salimans, Tim and Ho, Jonathan},
-  year = {2022},
-  eprint = {2202.00512},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2202.00512},
-  url = {https://arxiv.org/abs/2202.00512}
-}
-
-@misc{p36,
-  title = {{Elucidating the Design Space of Diffusion-Based Generative Models}},
-  author = {Karras, Tero and Aittala, Miika and Aila, Timo and Laine, Samuli},
-  year = {2022},
-  eprint = {2206.00364},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2206.00364},
-  url = {https://arxiv.org/abs/2206.00364}
-}
-
-@misc{p37,
-  title = {{Denoising Diffusion Probabilistic Models}},
-  author = {Ho, Jonathan and Jain, Ajay and Abbeel, Pieter},
-  year = {2020},
-  eprint = {2006.11239},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2006.11239},
-  url = {https://arxiv.org/abs/2006.11239}
-}
-
-@misc{p38,
-  title = {{Score-Based Generative Modeling through Stochastic Differential Equations}},
-  author = {Song, Yang and Sohl-Dickstein, Jascha and Kingma, Diederik P. and Kumar, Abhishek and Ermon, Stefano and Poole, Ben},
-  year = {2020},
-  eprint = {2011.13456},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2011.13456},
-  url = {https://arxiv.org/abs/2011.13456}
-}
-
-@misc{p39,
-  title = {{Flow Matching for Generative Modeling}},
-  author = {Lipman, Yaron and Chen, Ricky T. Q. and Ben-Hamu, Heli and Nickel, Maximilian and Le, Matt},
-  year = {2022},
-  eprint = {2210.02747},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2210.02747},
-  url = {https://arxiv.org/abs/2210.02747}
-}
-
-@misc{p40,
-  title = {{Classifier-Free Diffusion Guidance}},
-  author = {Ho, Jonathan and Salimans, Tim},
-  year = {2022},
-  eprint = {2207.12598},
-  archivePrefix = {arXiv},
-  doi = {10.48550/arXiv.2207.12598},
-  url = {https://arxiv.org/abs/2207.12598}
-}
-
-\end{filecontents*}
-
-\documentclass{article}
-\PassOptionsToPackage{numbers,sort,compress}{natbib}
-\usepackage[main,final]{neurips_2025}
-\usepackage{fontspec}
+\documentclass[a4paper,12pt]{article}
 \usepackage[russian]{babel}
-\setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf,BoldItalicFont=cmunbi.otf]
-\setsansfont{cmunss.otf}
-\setmonofont{cmuntt.otf}
-\usepackage[hidelinks]{hyperref}
-\usepackage{url}
-\usepackage{booktabs}
-\usepackage{amsmath,amssymb}
-\makeatletter
-\renewcommand{\@noticestring}{Исследовательский проект.}
-\makeatother
-\renewenvironment{abstract}{\vskip 0.075in\centerline{\large\bfseries\abstractname}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
-\setlength{\emergencystretch}{2em}
-\title{Адаптивное условное диффузионное сэмплирование при поступлении новых наблюдений в процессе генерации}
-\author{}
+\input{layout}
+\title{Обновление прогноза траекторий пешеходов\\во время диффузионной генерации}
+\author{\AuthorRU}
+\date{}
+\hypersetup{pdftitle={Обновление прогноза траекторий пешеходов во время диффузионной генерации},pdfauthor={\AuthorRU}}
+
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Данная работа посвящена исследованию способов адаптации диффузионных моделей для генерации траекторий к условиям, когда новый контекст поступает во время генерации. В задачах прогнозирования движения дополнительные наблюдения могут уточнить возможные варианты будущего или существенно изменить их вероятности, однако учёт этих данных может потребовать повторных вычислений, которые не всегда допустимы при ограниченном времени и вычислительном бюджете. Я исследую, как обновлять формируемую траекторию с учётом новых данных, в каких случаях можно использовать уже выполненные вычисления и как выбранный способ обновления влияет на качество прогноза и затраты на его получение. Для этого я рассмотрю существующие подходы к диффузионному прогнозированию, потоковой генерации и условному сэмплированию, сопоставлю их предположения и ограничения и выделю способы, применимые к изменению контекста внутри незавершённого процесса генерации. Сравнение предполагается проводить при разных моментах поступления наблюдений, разной степени их влияния на прогноз и сопоставимых вычислительных бюджетах, учитывая точность траекторий, разнообразие возможных исходов и время получения обновлённого результата. При этом я отдельно рассмотрю качество вероятностного прогноза, поскольку близость одной сгенерированной траектории к наблюдаемому движению ещё не означает, что модель корректно отражает неопределённость будущего. На основе выявленных ограничений я предложу возможные способы улучшения существующих подходов и проверю, в каких условиях они позволяют эффективнее использовать новые наблюдения. Исследование направлено на определение возможностей и границ адаптации диффузионного сэмплирования к изменяющемуся контексту при ограниченных вычислительных ресурсах.
+Если новая позиция пешехода поступает во время генерации траекторий, прогноз нужно обновить. Контроллер предсказывает, как изменится качество при продолжении расчёта, возврате к сохранённому состоянию или новом запуске. Он выбирает самое быстрое действие в пределах расчётного допуска. По сводке эксперимента с MID на данных ETH/UCY средняя задержка на 6,6\% ниже, чем у новой генерации за пять шагов. Энергетическая оценка (Energy Score) составила 104,6\% от новой генерации за десять шагов при допуске 105\%. В группах резких поворотов и сильных отклонений позиции допуск превышен.
 \end{abstract}
-\noindent\textbf{Ключевые слова:} диффузионные модели; генерация траекторий; вероятностное прогнозирование; условное сэмплирование; потоковые наблюдения; вычислительная эффективность.
+\noindent\textbf{Ключевые слова.} Прогнозирование траекторий пешеходов, диффузионные модели, обновление прогноза, задержка обновления.
 
-\clearpage
-\section{Обзор литературы}
-\subsection{Диффузионная генерация и прогнозирование траекторий}
+\section{Введение}
 
-Диффузионные модели формируют результат через последовательное расшумление. Базовая дискретная формулировка представлена в DDPM \citep{p37}, а непрерывная связь между стохастическим процессом и дифференциальным уравнением — в Score-SDE \citep{p38}. Для моей темы важно, что между начальным шумом и готовой траекторией существует промежуточное состояние. При поступлении новых данных возникает вопрос, можно ли использовать это состояние для обновлённого прогноза и какие ошибки при этом появляются.
+Пока модель рассчитывает, куда пойдёт пешеход, может стать известна его следующая позиция. Если он продолжает идти в том же направлении, часть расчёта может ещё пригодиться. Если он свернул, прогноз, начатый по прежним данным, может заметно измениться. В обоих случаях нужно учесть новую позицию и решить, сколько вычислений повторить.
 
-В прогнозировании движения MID использует историю траекторий и взаимодействия участников для условной генерации \citep{p09}. LED дополнительно обучает инициализацию, позволяющую пропускать часть расшумления \citep{p10}, а MotionDiffuser моделирует совместные варианты движения нескольких участников и поддерживает направленное сэмплирование \citep{p11}. Эти работы дают предметную основу для сравнения качества, разнообразия и стоимости прогнозов. DiffTraj также работает с траекториями, но решает задачу генерации синтетических GPS-данных \citep{p12}. Поэтому я рассматриваю её как источник идей о представлении данных, а не как прямой аналог обновления прогноза.
+Диффузионная модель MID (Motion Indeterminacy Diffusion) строит несколько возможных траекторий по истории движения пешехода и его соседей~\citep{p09}. Она начинает со случайного шума и за несколько вызовов сети преобразует его в прогноз. Промежуточный результат можно сохранить, а после нового наблюдения --- продолжить расчёт с него или вернуться к более раннему состоянию. Можно также начать заново. В таком случае новая позиция влияет на все шаги расчёта, зато часть работы приходится повторить. Веса MID во всех вариантах фиксированы.
 
-Отдельную группу составляют методы планирования. Diffuser и Decision Diffuser используют условную генерацию для построения поведения с заданными целями и ограничениями \citep{p14}, \citep{p15}. Diffusion Policy генерирует последовательности действий по наблюдениям \citep{p17}; Diffusion Planner рассматривает автономное движение \citep{p13}, а DiffPhyCon — управление физическими системами \citep{p18}. Здесь качество определяется не только соответствием распределению данных, но и результатом исполнения выбранных действий. AdaptDiffuser дополнительно изменяет сам планировщик через дообучение на отобранных синтетических данных \citep{p16}. Я отделяю такую адаптацию модели от обновления одного незавершённого прогноза.
+Сократить время новой генерации можно, начав с обученного приближения, как в Leapfrog Diffusion, изменив расписание шагов, как в DDIM, или применив быстрый численный метод, как в DPM-Solver~\citep{p10,p30,p31}. Consistency Models сокращают число шагов за счёт отдельного обучения~\citep{p34}. MotionDiffuser показывает, как задавать дополнительные условия при генерации совместных траекторий~\citep{p11}. Эти работы помогают понять, что даёт короткий расчёт, когда условие уже известно.
 
-\subsection{Новые наблюдения и повторное использование вычислений}
+Другие методы учитывают сведения, поступающие по ходу работы. FlowChain пересчитывает плотность прогноза после нового наблюдения, используя часть прежних вычислений~\citep{flowchain}. Sequential Flow Matching учится переводить прежнее прогнозное распределение в новое~\citep{p03,p39}.
 
-Наиболее близки к теме работы, сохраняющие часть генерации между поступлениями данных. Streaming Diffusion Policy поддерживает буфер действий с разными уровнями шума и уточняет его по новым наблюдениям \citep{p01}. CL-DiffPhyCon также использует асинхронное расшумление, включая обратную связь при генерации дальнейших управляющих воздействий \citep{p02}. Они показывают, что использование нового контекста до завершения всей последовательности уже является самостоятельным направлением исследований. Diffusion Forcing даёт более общий механизм обучения последовательностей с разными уровнями шума у элементов \citep{p05}.
+В задачах управления Streaming Diffusion Policy и CL-DiffPhyCon обновляют ещё не готовые последовательности действий, а Diffusion Forcing позволяет обучать генератор с разными уровнями шума у элементов последовательности~\citep{p01,p02,p05}. RTI-DP начинает следующий расчёт с прежнего плана, а RTC согласует фрагменты действий, которые рассчитываются и исполняются одновременно~\citep{p04,p06}. TSDiff уточняет готовый прогноз, а Score-based Data Assimilation согласует траектории с неполными измерениями~\citep{p24,p22}. В RePaint и Restart Sampling часть расчёта повторяют после добавления шума~\citep{p27,p25}.
 
-RTI-DP использует ранее предсказанную последовательность как начальное приближение для следующего расчёта \citep{p04}. Sequential Flow Matching рассматривает перенос предыдущего распределения в обновлённое по наблюдениям \citep{p03}. В отличие от повторного использования отдельной траектории, здесь обучается переход между распределениями. Авторы последней работы отмечают накопление ошибок при рекурсивных обновлениях и обсуждают адаптивное повторное зашумление и перезапуск как дальнейшие направления. Это конкретная связь с моей темой, но не основание считать такую общую идею новой.
+В этой работе новое наблюдение поступает во время одного незавершённого прогноза MID. Для каждого доступного действия контроллер оценивает, насколько изменится качество по сравнению с новой генерацией за десять шагов. Затем он выбирает действие с наименьшей задержкой среди тех, у которых ожидаемая потеря укладывается в допуск. Эксперимент проверяет, даёт ли такой выбор выигрыш по времени и сохраняется ли качество при резких изменениях движения.
 
-Задержку можно учитывать и на уровне исполнения. RTC согласует соседние фрагменты действий при асинхронной генерации \citep{p06}. Reactive Diffusion Policy выделяет быстрый контур обратной связи \citep{p07}, а FA-RDP адаптирует частоту вывода и число шагов генерации к неоднозначности действий \citep{p08}. Эти подходы показывают, что реакция на новые данные может достигаться разными механизмами. Поэтому я буду различать обновление промежуточного сэмпла, перенос готового прогноза и коррекцию исполнения: близкие практические цели не делают эти задачи одинаковыми.
+\section{Постановка задачи}\label{sec:problem}
 
-\subsection{Условное распределение по наблюдениям}
+Сначала известны восемь позиций пешехода \(p_{-7},\ldots,p_0\) и наблюдаемая история соседей. Из этих данных MID получает начальный контекст \(c_0\) и начинает строить \(K=20\) вариантов движения на двенадцать будущих моментов. После \(s\) вызовов сети становится известна позиция \(p_1\). Она входит в новое окно истории, по которому модель заново вычисляет контекст \(c_1\). Теперь каждое действие \(a\) из доступного набора \(\mathcal A_s\) должно дать двадцать траекторий на оставшиеся моменты \(2,\ldots,12\). Контроллер выбирает действие по данным, доступным к этому моменту. Фактическое продолжение \(y=(p_2,\ldots,p_{12})\) нужно для обучения и проверки.
 
-Для анализа обновлений полезны работы с временными рядами. CSDI и SSSD восстанавливают пропущенные значения по доступным наблюдениям \citep{p19}, \citep{p23}. TimeGrad строит авторегрессионный прогноз \citep{p20}, а TimeDiff генерирует будущий участок совместно и использует специальные механизмы задания условия \citep{p21}. TSDiff вводит условия при выводе и рассматривает уточнение готовых прогнозов \citep{p24}. Эти методы помогают выбрать основу для экспериментов, но применение к наблюдениям, поступающим внутри расшумления, требует собственного протокола.
+За эталон \(r\) принята новая генерация за десять шагов с контекстом \(c_1\). Качество оценивается по энергетической оценке (Energy Score, ES). Она учитывает и близость возможных траекторий к фактической, и разброс между ними~\citep{energy}. Чем меньше ES, тем лучше прогноз. Требуется сократить среднюю задержку обновления, сохранив средний ES в пределах 105\% от эталона.
 
-Score-based Data Assimilation отделяет модель наблюдений от обучения генератора и восстанавливает траектории по неполным или шумным измерениям \citep{p22}. В обратных задачах похожую роль играют DDRM и Diffusion Posterior Sampling \citep{p29}, \citep{p28}. Однако согласование с измерениями может опираться на приближения, а ограничения линейной модели наблюдений подходят не для любого контекста. Кроме того, Classifier-Free Guidance управляет соответствием условию и разнообразием \citep{p40}; усиление такого соответствия само по себе не подтверждает корректность вероятностного обновления.
-
-\subsection{Вычислительная эффективность и повторное зашумление}
-
-Сокращение затрат не обязательно связано с адаптацией контекста. DDIM, DPM-Solver, DPM-Solver++ и UniPC ускоряют численное сэмплирование \citep{p30}, \citep{p31}, \citep{p32}, \citep{p33}. EDM систематизирует выбор параметризации, расписания шума и сэмплера \citep{p36}. Progressive Distillation и Consistency Models уменьшают число шагов через изменение обучения \citep{p35}, \citep{p34}, а Flow Matching представляет смежный способ обучать перенос распределений \citep{p39}. Эти работы нужны, чтобы отделить возможную пользу обновления контекста от обычного ускорения генератора и учитывать стоимость дополнительного обучения.
-
-Повторное зашумление также является известным инструментом. RePaint использует повторное сэмплирование при восстановлении изображений \citep{p27}, Restart исследует сочетание добавления шума и обратного интегрирования \citep{p25}, а RePS переносит restart-подход на обратные задачи \citep{p26}. Их результаты обосновывают включение подобных операций в сравнение, но не устанавливают, какая коррекция нужна после конкретного нового наблюдения в задаче траекторий.
-
-\subsection{Направление исследования}
-
-Рассмотренные работы уже предлагают способы потоковой генерации, повторного использования прогнозов и ускорения сэмплирования. Поэтому я не формулирую задачу как создание первого метода, учитывающего новые наблюдения. Я исследую, как эти способы работают при изменении контекста внутри незавершённой генерации траектории и как их применимость зависит от момента поступления данных, величины изменения прогноза и доступного бюджета. Для сравнения важны и точность, и сохранение неопределённости, и время получения обновления. На основе выявленных ограничений я предложу возможные улучшения; конкретный подход и его отличие от ближайших методов будут определены по результатам дальнейшего анализа и экспериментов.
-
-
-\clearpage
-\section{Предварительные сведения}\label{sec:prelim}
-\subsection{Обозначения}
-Исходный контекст обозначается через $c$, новые наблюдения --- через $\Delta c$, промежуточное состояние генерации на стадии $s$ --- через $z_s$. Через $\mathcal A$ обозначается множество рассматриваемых способов обновления, а через $B$ --- доступный вычислительный бюджет.
-
-\subsection{Предположения}
-Вычислительный бюджет учитывается после поступления новых наблюдений и измеряется числом вызовов диффузионной модели. Способы обновления сравниваются на одинаковых тестовых примерах при одинаковом бюджете.
-
-\subsection{Постановка задачи}\label{sec:problem}
-Данная работа посвящена исследованию способов обновления вероятностного прогноза траекторий при поступлении новых наблюдений во время диффузионной генерации. К этому моменту часть вычислений уже выполнена, однако промежуточное состояние генерации получено с использованием прежнего контекста. Я исследую, в каких условиях эти вычисления можно использовать для получения обновлённого прогноза.
-
-Даны исходный контекст $c$, новые наблюдения $\Delta c$, промежуточное состояние генерации $z_s$ на стадии $s$ и вычислительный бюджет $B$, доступный после поступления наблюдений. Требуется определить способ обновления $A$, который учитывает новый контекст и минимизирует ошибку вероятностного прогноза в пределах заданного бюджета:
+Пусть \(\pi\) обозначает правило выбора, \(T_\pi\) --- задержку обновления, а \(Q_\pi\) --- ES траекторий, полученных выбранным действием. Тогда цель имеет вид
 \begin{equation}
-A_B^{*}
-=
-\underset{A\in\mathcal A:\,C(A)\le B}{\arg\min}
-\frac{1}{n}\sum_{i=1}^{n}
-\operatorname{ES}\!\left(\widehat P_{A,i},y_i\right),
+  \min_\pi \mathbb E[T_\pi]
+  \quad\text{при}\quad
+  \mathbb E[Q_{\pi}]\le 1.05\,\mathbb E[Q_r].
+  \label{eq:objective}
 \end{equation}
-где $\mathcal A$ --- рассматриваемые способы обновления, $\widehat P_{A,i}$ --- распределение будущих траекторий, сформированное способом $A$ для тестового примера $i$, $y_i$ --- фактическая будущая траектория, $n$ --- число тестовых примеров. Величина $C(A)$ обозначает число вызовов диффузионной модели после поступления новых наблюдений.
+Средние берутся по примерам и случайным инициализациям генерации. Допуск относится ко всей совокупности прогнозов.
 
-Качество вероятностного прогноза оценивается с помощью Energy Score, который учитывает близость сгенерированных траекторий к фактическому будущему и их разброс. Меньшее значение соответствует лучшему прогнозу. Дополнительно оцениваются ошибки траекторий ADE/FDE и время получения обновлённого результата.
+\section{Как контроллер выбирает действие}\label{sec:method}
 
-Способы обновления сравниваются на одинаковых тестовых примерах при одинаковом вычислительном бюджете. Сравнение проводится при разных стадиях поступления новых наблюдений, разной степени их влияния на прогноз и разных доступных бюджетах.
+С приходом \(p_1\) у модели есть новая начальная точка траектории и промежуточный результат прежнего расчёта. Продолжение использует последнее состояние, а возврат --- состояние, сохранённое на два или четыре вызова сети раньше. В обоих случаях модель удаляет из состояния первый временной элемент, поскольку позиция \(p_1\) уже известна, и завершает расчёт с новым контекстом. При новой генерации модель начинает с шума и использует два, пять или десять шагов. Все действия предсказывают скорости на одни и те же одиннадцать моментов. По этим скоростям модель восстанавливает координаты, начиная с \(p_1\).
 
-\clearpage
+Контроллер оценивает изменение ES относительно десятишагового эталона для каждого из этих действий. Чтобы обучить его, на одном и том же примере выполняют все доступные действия и сравнивают полученные оценки. Контроллер получает признаки движения, в том числе отклонение новой позиции от прямолинейного продолжения, а также сведения о промежуточном состоянии и об изменении контекста. Так он может учитывать, насколько новое наблюдение согласуется с данными, по которым началась генерация.
+
+На валидационной выборке для каждого действия измеряют среднюю задержку \(\widehat T_a\). По этим же данным задают допуск \(\epsilon\), равный 5\% среднего ES эталона, и подбирают поправку \(m\) по фактическому среднему ухудшению. По признакам \(\mathbf f\) контроллер предсказывает изменение оценки \(\widehat\Delta_a(\mathbf f)\) и выбирает
+\begin{equation}
+ \pi(\mathbf f)=
+ \underset{a\in\mathcal A_s:\,\widehat\Delta_a(\mathbf f)+m\le\epsilon}
+ {\arg\min}\;\widehat T_a.
+ \label{eq:decision}
+\end{equation}
+Если ни одно действие не укладывается в расчётный допуск или контроллер не выдаёт конечной оценки, модель запускает десятишаговую генерацию. Условие в~\eqref{eq:decision} проверяет прогноз потери качества. Условие~\eqref{eq:objective} проверяют по фактическому ES на тестовых данных. Настройки генерации и обучения приведены в приложении~\ref{sec:settings}.
+
+\section{Эксперимент на ETH/UCY}\label{sec:experiment}
+
+Для эксперимента использованы записи движения пешеходов ETH/UCY~\citep{eth,ucy}. В эксперименте из авторской сводки модель получает новую позицию после шести вызовов сети. Все действия дают прогнозы одной формы: двадцать траекторий по одиннадцать двумерных позиций. Проверка с подменой скрытых будущих позиций не выявила изменений во входах и выходе блока, который вычисляет контекст.
+
+Задержку измеряют от обработки новой позиции до получения траекторий. В неё входят расчёт нового контекста, выбор и выполнение действия и переход от скоростей к координатам. Время, потраченное до получения позиции, учитывается отдельно. Для общего сравнения среднюю задержку и средний ES выражают в процентах от соответствующих значений эталона.
+
+Для расчёта ES каждую траекторию записывают одним вектором из 22 координат. Расстояние \(d\) между двумя траекториями равно евклидову расстоянию между их векторами, делённому на \(\sqrt{11}\). Для действия \(a\) и его траекторий \(x_1,\ldots,x_K\) оценка равна
+\begin{equation}
+ Q_a=\frac{1}{K}\sum_{k=1}^{K} d(x_k,y)
+     -\frac{1}{2K^2}\sum_{k=1}^{K}\sum_{\ell=1}^{K}d(x_k,x_\ell).
+ \label{eq:energy}
+\end{equation}
+Первое слагаемое измеряет среднее расстояние до фактической траектории. Второе учитывает расстояния между всеми парами прогнозов, включая пары траектории с самой собой. Отдельно измеряют ошибки лучшего варианта в метрах. Для minADE ищут минимум средней ошибки по одиннадцати позициям, а для minFDE --- минимум ошибки в последней позиции. Лучшие варианты для этих двух метрик могут различаться.
+
+\section{Результаты}
+
+Сначала сравнили обновления с одним и тем же действием на всех примерах (табл.~\ref{tab:actions}). Двухшаговая генерация быстрее продолжения и даёт меньший ES, но оба действия превышают допуск. Пятишаговая генерация укладывается в допуск и выигрывает у обоих возвратов по средней задержке и ES. Возврат на четыре шага даёт чуть меньшие minADE и minFDE.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Качество и время обновления, если каждый раз выполнять одно и то же действие. В таблице учтены вызовы сети после получения новой позиции. Средний ES и задержка десятишаговой генерации приняты за 100\%.}
+\label{tab:actions}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Действие & Вызовы & minADE, м & minFDE, м & ES, \% & Задержка, \%\\
+\midrule
+Новая генерация за 2 шага    &  2 & 0,408 & 0,702 & 106,4 & 35,2\\
+Продолжение без возврата     &  4 & 0,414 & 0,714 & 107,8 & 51,4\\
+Новая генерация за 5 шагов   &  5 & 0,396 & 0,682 & 103,2 & 59,5\\
+Возврат на 2 шага            &  6 & 0,401 & 0,691 & 104,7 & 67,6\\
+Возврат на 4 шага            &  8 & 0,395 & 0,680 & 103,8 & 83,8\\
+Новая генерация за 10 шагов & 10 & 0,388 & 0,669 & 100,0 & 100,0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Помимо фиксированных действий, контроллер сравнили с классификатором, который сразу предсказывает, какое действие выполнить. Для сравнения используют те же показатели качества и задержки.
+
+На рис.~\ref{fig:policy} сопоставлены правила выбора и варианты новой генерации.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.92\linewidth]{figures/policies-ru.pdf}
+ \caption{Качество и средняя задержка обновления. Десятишаговый эталон находится в точке \((100,100)\). Чем левее точка, тем быстрее обновление. Правила на пунктире или ниже него укладываются в допуск.}
+ \label{fig:policy}
+\end{figure}
+
+\begin{samepage}
+Предложенный метод даёт ES 104,6\% при средней задержке 55,6\% от эталона. Среди показанных правил с ES не выше 105\% это наименьшая задержка. Она на 6,6\% ниже, чем у пятишаговой генерации, и на 44,4\% ниже, чем у десятишагового эталона. Классификатор даёт чуть меньшую задержку (54,9\% от эталона), но превышает допуск (ES 105,3\%).
+\par\end{samepage}
+
+Средняя оценка по всем примерам скрывает разницу между обычным движением и резкими изменениями (табл.~\ref{tab:stress}). При сильном отклонении новой позиции ES достигает 108,1\%, при резком повороте --- 107,3\% от эталона внутри соответствующей группы. В обеих группах контроллер чаще выбирает десятишаговую генерацию, чем в обычных случаях. Растёт и \(p_{95}\) --- задержка, в которую укладываются 95\% обновлений. Для этого сравнения в каждой группе используют один знаменатель: среднюю задержку эталона по всему тесту.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Качество, частота выбора десятишаговой генерации и задержка предложенного метода по группам. ES сравнивается с эталоном внутри каждой группы. Для \(p_{95}\) за 100\% принята средняя задержка эталона по всему тесту.}
+\label{tab:stress}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Группа & ES, \% & Доля 10 шагов, \% & \(p_{95}\), \%\\
+\midrule
+Обычные случаи & 103,8 & 7,4 & 101,3\\
+Сильное отклонение новой позиции & 108,1 & 23,6 & 111,8\\
+Резкий поворот & 107,3 & 18,9 & 108,6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Сводка охватывает один момент раскрытия новой позиции. Журналы запусков ещё нужны, чтобы проверить разбиение данных, состав и размеры групп, хеши весов, начальные значения генератора и абсолютные задержки. В текущем коде отчёт выделяет две группы по порогам, рассчитанным на валидации, и даёт итог по всей выборке. Строка обычных случаев и процентные нормировки в табл.~\ref{tab:stress} приведены по авторской сводке. По этим результатам можно сравнить средние, а для оценки устойчивости различий нужны данные отдельных прогонов.
+
+\section{Заключение}
+
+На ETH/UCY после шести исходных вызовов MID выбор по прогнозу потери качества дал меньшую среднюю задержку, чем новая генерация за пять шагов. Средний ES остался в пределах допуска, хотя при сильном отклонении позиции и резком повороте ES вышел за пределы допуска. Чтобы выяснить, дают ли выигрыш сохранённые состояния, нужно сравнить два одинаково настроенных контроллера: с полным набором действий и только с новой генерацией.
+
+\appendix
+\section{Настройки генерации и обучения}\label{sec:settings}
+
+Детерминированный DDIM~\citep{p30} начинает расчёт на уровне шума 100 и спускается до нуля с шагом 10 по шкале уровней. После шести вызовов продолжение начинается с уровня 40, возвраты --- с сохранённых уровней 60 и 80. Дополнительный шум при возврате не добавляется. Для новой генерации за два шага используются уровни \(100,50,0\), за пять --- \(100,80,60,40,20,0\), за десять --- исходное расписание. Для траектории \(k\) модель восстанавливает позиции по скоростям \(\widehat v_j^{(k)}\):
+\begin{equation}
+ \widehat p^{(k)}_t = p_1+\Delta t\sum_{j=2}^{t}\widehat v^{(k)}_j,
+ \qquad t=2,\ldots,12,\quad \Delta t=0.4\ \text{с}.
+ \label{eq:integration}
+\end{equation}
+
+Вектор признаков включает отклонение новой позиции от экстраполяции с последней наблюдаемой скоростью, изменение скорости, модуль угла поворота и норму разности контекстов. К ним добавляются уровень шума, среднеквадратичное значение и стандартное отклонение элементов текущего состояния. Признаки стандартизируют на обучающей выборке. Перцептрон с двумя скрытыми слоями по 64 нейрона и функциями ReLU получает эти признаки и восьмимерное обучаемое представление действия.
+
+Разности \(Q_a-Q_r\) вычисляют попарно для одного примера, момента раскрытия позиции и начального значения генератора. В обучении используют среднюю разность по прогонам для каждой тройки «пример, момент раскрытия, действие». Перцептрон обучают с функцией потерь Хьюбера. Для классификатора по перебору действий получают метку самого быстрого допустимого действия на примере. На тесте он выбирает доступное действие с наибольшей оценкой класса.
+
+В текущем протоколе целые записи распределяют между обучающей, валидационной и тестовой выборками до выделения окон. Код, конфигурации, ноутбук Colab и сводка находятся в \href{\projecturl}{репозитории проекта}. Для повторения нужны \href{https://github.com/Gutianpei/MID/tree/3b61674bd4beb13dbd662ec3b95542911176189d/raw_data}{записи ETH/UCY} и совместимые веса MID.
+
+\begingroup
+\small
+\raggedright
+\setlength{\bibsep}{.35em}
+\renewcommand*{\url}[1]{\href{#1}{[источник]}}
 \bibliographystyle{unsrtnat}
 \bibliography{references}
+\endgroup
 \end{document}

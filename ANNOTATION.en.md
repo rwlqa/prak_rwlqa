@@ -1,9 +1,7 @@
-# Abstract
+# Updating Pedestrian Trajectory Forecasts During Diffusion Sampling
 
-[Русская версия](ANNOTATION.md)
+Ravil Abdramanov · [Русская версия](ANNOTATION.md)
 
-## Adaptive Conditional Diffusion Sampling with Observations Arriving During Generation
+A pedestrian's next position can become known while the model is still generating trajectories. A controller predicts the change in forecast quality for continuation, rollback to a saved state, and restarting. It selects the fastest action within the predicted tolerance. In the reported MID experiment on ETH/UCY, mean latency is 6.6% lower than for a five-step restart. Energy Score is 104.6% of the ten-step reference, within the 105% tolerance. The sharp-turn and large-deviation groups both exceed it.
 
-This work investigates ways to adapt diffusion models for trajectory generation to settings where new context arrives during generation. In motion forecasting, additional observations can refine possible futures or substantially change their probabilities, but incorporating these data may require repeated computation that is not always feasible under limited time and computational budgets. I investigate how to update a trajectory being generated using new data, when previous computation can be reused, and how the update strategy affects forecast quality and computational cost. To this end, I will review existing approaches to diffusion forecasting, streaming generation, and conditional sampling, compare their assumptions and limitations, and identify strategies applicable to context changes within an unfinished generation process. The comparison will consider different observation arrival times, different degrees of influence on the forecast, and comparable computational budgets, assessing trajectory accuracy, diversity of possible outcomes, and the time required to produce an updated result. I will also examine probabilistic forecast quality, since a single generated trajectory being close to the observed motion does not necessarily mean that the model correctly represents uncertainty about the future. Based on the identified limitations, I will propose possible improvements and test the conditions under which they make more effective use of new observations. The investigation aims to establish the capabilities and limits of adapting diffusion sampling to changing context under limited computational resources.
-
-**Keywords:** diffusion models; trajectory generation; probabilistic forecasting; conditional sampling; streaming observations; computational efficiency.
+**Keywords.** Pedestrian trajectory prediction, diffusion models, forecast updating, update latency.
