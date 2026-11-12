@@ -10,7 +10,7 @@ A pedestrian's next position can become known while the model is still generatin
 
 - English paper — [PDF](paper/main_en.pdf), [LaTeX](paper/main_en.tex). Russian paper — [PDF](paper/main_ru.pdf), [LaTeX](paper/main_ru.tex). [Bibliography](paper/references.bib).
 - [Abstract](ANNOTATION.en.md), [related work](RELATED_WORK.en.md), [LinkReview](LINKREVIEW.en.md).
-- Russian one-slide talk — [PDF](slides/one-slide.pdf), [LaTeX](slides/one-slide.tex). Russian three-slide talk — [PDF](slides/three-slides.pdf), [LaTeX](slides/three-slides.tex). [Speaker notes in Russian](slides/talk.md).
+- Russian one-slide talk — [PDF](slides/one-slide.pdf), [LaTeX](slides/one-slide.tex). Russian three-slide talk — [PDF](slides/three-slides.pdf), [LaTeX](slides/three-slides.tex).
 - [Protocol in Russian](docs/PROTOCOL.md), [reported tables](reports/reported/README.md), [figure data](reports/reported/summary.json), [figure script](tools/plot_reported_results.py).
 - [Implementation](src/adaptive_mid), [configurations](configs), [Colab notebook](notebooks/colab_experiments.ipynb), [technical verification status](IMPLEMENTATION_STATUS.md).
 - [Course templates and submission status in Russian](docs/M1P_SUBMISSION.md).

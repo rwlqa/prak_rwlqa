@@ -10,7 +10,7 @@
 
 - Русская статья — [PDF](paper/main_ru.pdf), [LaTeX](paper/main_ru.tex). Английская статья — [PDF](paper/main_en.pdf), [LaTeX](paper/main_en.tex). [Библиография](paper/references.bib).
 - [Аннотация](ANNOTATION.md), [обзор литературы](RELATED_WORK.md), [LinkReview](LINKREVIEW.md).
-- Однослайдовый доклад — [PDF](slides/one-slide.pdf), [LaTeX](slides/one-slide.tex). Доклад на три слайда — [PDF](slides/three-slides.pdf), [LaTeX](slides/three-slides.tex). [Текст выступлений](slides/talk.md).
+- Однослайдовый доклад — [PDF](slides/one-slide.pdf), [LaTeX](slides/one-slide.tex). Доклад на три слайда — [PDF](slides/three-slides.pdf), [LaTeX](slides/three-slides.tex).
 - [Протокол](docs/PROTOCOL.md), [таблицы авторской сводки](reports/reported/README.md), [исходные числа графиков](reports/reported/summary.json), [код построения графиков](tools/plot_reported_results.py).
 - [Реализация](src/adaptive_mid), [конфигурации](configs), [ноутбук Colab](notebooks/colab_experiments.ipynb), [статус технических проверок](IMPLEMENTATION_STATUS.md).
 - [Шаблоны курса и состояние сдачи](docs/M1P_SUBMISSION.md).
