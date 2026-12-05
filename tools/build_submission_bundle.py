@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOP_FILES = {
     '.gitignore', 'README.md', 'README.en.md', 'ANNOTATION.md', 'ANNOTATION.en.md',
     'RELATED_WORK.md', 'RELATED_WORK.en.md', 'LINKREVIEW.md', 'LINKREVIEW.en.md',
-    'IMPLEMENTATION_STATUS.md', 'pyproject.toml',
+    'pyproject.toml',
 }
 TOP_DIRS = {'src', 'tests', 'configs', 'notebooks', 'docs', 'reports', 'paper', 'slides', 'tools'}
 EXCLUDED_DIRS = {'.git', '.venv', 'venv', '__pycache__', '.pytest_cache', '.ipynb_checkpoints', 'build', 'dist'}
