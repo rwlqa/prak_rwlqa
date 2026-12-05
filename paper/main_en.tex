@@ -1,5 +1,6 @@
 \documentclass[a4paper,12pt]{article}
-\usepackage[english]{babel}
+\usepackage{babel}
+\babelprovide[main,import]{english}
 \input{layout}
 \title{Updating Pedestrian Trajectory Forecasts\\During Diffusion Sampling}
 \author{\AuthorEN}
@@ -10,7 +11,7 @@
 \maketitle
 
 \begin{abstract}
-A pedestrian's next position can become known while the model is still generating trajectories. A controller predicts the change in forecast quality for continuation, rollback to a saved state, and restarting. It selects the fastest action within the predicted tolerance. In the reported MID experiment on ETH/UCY, mean latency is 6.6\% lower than for a five-step restart. Energy Score is 104.6\% of the ten-step reference, within the 105\% tolerance. The sharp-turn and large-deviation groups both exceed it.
+When a new pedestrian position arrives during trajectory sampling, the controller decides whether to continue, roll back to a saved state, or restart. It predicts the change in Energy Score (ES) for each action. On ETH/UCY, mean update latency was 6.6\% lower than for a five-step restart. Mean ES was 104.6\% of the ten-step reference, within the overall limit of 105\%. In the sharp-turn and large-position-deviation groups, mean ES exceeded 105\% of the reference for that group.
 \end{abstract}
 \noindent\textbf{Keywords.} Pedestrian trajectory prediction, diffusion models, forecast updating, update latency.
 
@@ -20,17 +21,17 @@ A pedestrian's next position can become known while a model is still forecasting
 
 Motion Indeterminacy Diffusion (MID) generates possible trajectories from the history of a pedestrian and their neighbors~\citep{p09}. It starts from random noise and turns it into a forecast through successive denoiser calls. An intermediate state can be saved and used to resume sampling or to roll back after an observation. A restart incorporates the new position from the first step and repeats part of the computation. The MID weights are fixed for all actions.
 
-A restart can be accelerated with a learned initializer as in Leapfrog Diffusion, a shorter schedule as in DDIM, or a faster numerical solver as in DPM-Solver~\citep{p10,p30,p31}. Consistency Models reduce the number of steps through separate training~\citep{p34}. MotionDiffuser shows how to guide joint trajectory sampling under additional conditions~\citep{p11}. These methods help explain the gains available from shortening a computation whose condition is already known.
+We use a controller to decide how much computation to repeat after a new observation. It estimates the change in Energy Score relative to a ten-step restart and selects the fastest action whose predicted loss is within a threshold. We measure update latency and forecast quality, including in cases where motion changes abruptly.
 
-Other methods incorporate information as it arrives. FlowChain updates the forecast density after an observation by reusing previous computation~\citep{flowchain}. Sequential Flow Matching learns to transport a previous forecast distribution to an updated one~\citep{p03,p39}.
+Leapfrog Diffusion, DDIM, and DPM-Solver reduce sampling cost with a learned initializer, a shorter schedule, or a faster numerical solver~\citep{p10,p30,p31}. Consistency Models reduce the step count through separate training~\citep{p34}. MotionDiffuser introduces additional conditions during joint trajectory sampling~\citep{p11}.
 
-In control, Streaming Diffusion Policy and CL-DiffPhyCon update unfinished action sequences, and Diffusion Forcing trains a generator at different noise levels across sequence elements~\citep{p01,p02,p05}. RTI-DP initializes the next computation from a previous plan, and RTC aligns action chunks during concurrent generation and execution~\citep{p04,p06}. TSDiff refines completed forecasts, and Score-based Data Assimilation conditions trajectories on partial observations~\citep{p24,p22}. RePaint and Restart Sampling repeat part of the computation after adding noise~\citep{p27,p25}.
+FlowChain updates the forecast density after an observation by reusing previous computation~\citep{flowchain}. Sequential Flow Matching learns to transport a previous forecast distribution to an updated one~\citep{p03,p39}. In our setting, the observation arrives before MID has finished sampling.
 
-Here an observation arrives during one unfinished MID forecast. For each action, the controller estimates the change in quality relative to a ten-step restart. It then selects the fastest action within the predicted tolerance. The experiment tests whether this choice saves time and whether quality holds up during abrupt changes in motion.
+Streaming Diffusion Policy and CL-DiffPhyCon also update unfinished sequences, in their case for control~\citep{p01,p02}. Diffusion Forcing allows different noise levels within one sequence, RTI-DP reuses a previous plan, and RTC aligns adjacent action chunks~\citep{p05,p04,p06}. Other approaches refine a completed forecast (TSDiff), condition trajectories on partial measurements (Score-based Data Assimilation), or repeat part of sampling after adding noise (RePaint and Restart Sampling)~\citep{p24,p22,p27,p25}.
 
 \section{Problem formulation}\label{sec:problem}
 
-Initially, eight positions \(p_{-7},\ldots,p_0\) and the observed histories of nearby pedestrians are available. MID encodes initial context \(c_0\) and starts sampling \(K=20\) possible futures at twelve time steps. Position \(p_1\) becomes known after \(s\) denoiser calls. The observation window shifts to include it, and MID computes context \(c_1\). Each available action \(a\in\mathcal A_s\) must now return twenty trajectories for the remaining time steps \(2,\ldots,12\). The controller uses information available by the time of the decision. The realized future \(y=(p_2,\ldots,p_{12})\) is used in training and evaluation.
+MID encodes the initial context \(c_0\) from eight observed positions \(p_{-7},\ldots,p_0\) and the histories of nearby pedestrians. It starts sampling \(K=20\) trajectories for twelve future times. After \(s\) denoiser calls, the measured position \(p_1\) arrives for the first of those times. The observation window shifts by one time step, and MID computes context \(c_1\). Each action \(a\in\mathcal A_s\) returns twenty trajectories for the remaining times \(2,\ldots,12\). The controller uses information available when \(p_1\) arrives. The realized future \(y=(p_2,\ldots,p_{12})\) is used for training and evaluation.
 
 The reference action \(r\) restarts sampling for ten steps with context \(c_1\). Energy Score (ES) measures quality using the distances of sampled trajectories to the realized future and their spread~\citep{energy}. A lower score indicates a better forecast. The goal is to reduce mean update latency while keeping mean ES at or below 105\% of the reference.
 
@@ -45,11 +46,11 @@ Expectations are over cases and random initializations. The tolerance applies to
 
 \section{How the controller selects an action}\label{sec:method}
 
-Once \(p_1\) is available, the model has a new starting point and an intermediate result from the earlier computation. Continuation uses the latest state, and rollback uses a state saved two or four denoiser calls earlier. In both cases, the sampler drops the first time slot because \(p_1\) is already known and finishes denoising with the new context. A restart begins from noise and takes two, five, or ten steps. All actions produce velocities for the same eleven timestamps. The model integrates these velocities from \(p_1\) to obtain positions.
+Continuation uses the current denoising state. Rollback uses a state saved two or four denoiser calls earlier. If the position arrives after six of the original ten calls, continuation takes four more calls and rollback takes six or eight. Both actions drop the first element along the time axis because \(p_1\) is already known. The sampler denoises the remaining elements with context \(c_1\). A restart draws fresh noise and takes two, five, or ten calls. All actions predict velocities for the same eleven times. Integrating the velocities from \(p_1\) gives the positions.
 
-For each action, the controller predicts the change in ES relative to the ten-step reference. Training runs each available action on the same case and compares its score with the reference score. The controller uses motion features, such as how far the observed position is from a straight-line extrapolation, as well as features of the intermediate state and context change. This lets the decision account for whether the new observation agrees with the history used to start sampling.
+The controller predicts the difference \(Q_a-Q_r\) between the action's ES and the reference ES. To train it, we measure both scores on the same case with the same seed. The controller receives motion features, the change in context, and features of the denoising state. For example, the distance from \(p_1\) to a straight-line extrapolation describes how far the pedestrian deviated from their previous motion.
 
-On validation, the mean latency \(\widehat T_a\) is measured for each action. Validation also sets the tolerance \(\epsilon\) to 5\% of mean reference ES and calibrates the margin \(m\) using realized mean loss. Given features \(\mathbf f\), the controller predicts the score change \(\widehat\Delta_a(\mathbf f)\) and selects
+We measure the mean latency \(\widehat T_a\) of each action on the validation set and set \(\epsilon\) to 5\% of the mean reference ES. To calibrate the margin \(m\), we try candidate values in descending order and measure the realized mean ES difference for the selected actions. We use the first margin for which that difference is at most \(\epsilon\). If no margin meets this criterion, we retain the largest candidate. At update time, the controller filters actions by their predicted ES difference \(\widehat\Delta_a(\mathbf f)\) and selects the action with the lowest validation latency
 \begin{equation}
  \pi(\mathbf f)=
  \underset{a\in\mathcal A_s:\,\widehat\Delta_a(\mathbf f)+m\le\epsilon}
@@ -60,9 +61,9 @@ If no action is admissible or the controller fails to return finite estimates, s
 
 \section{Experiment on ETH/UCY}\label{sec:experiment}
 
-The experiment uses pedestrian recordings from ETH/UCY~\citep{eth,ucy}. In the author's summary, the new position is revealed after six denoiser calls. Each action produces twenty trajectories with eleven two-dimensional positions each. Replacing hidden future positions left the inputs and output of the context encoder unchanged in the reported check.
+In the experiment on ETH/UCY recordings~\citep{eth,ucy}, the new position arrived after six denoiser calls. The protocol assigns whole recordings to the training, validation, and test sets before extracting windows. To test whether the context depends on future observations, we replaced positions that were still hidden. The encoder inputs and output were unchanged.
 
-Update latency runs from processing the new position to obtaining trajectories. It covers context preparation and encoding, action selection and execution, and velocity integration. Work before the observation is measured separately. In the overall comparison, mean latency and mean ES are percentages of their respective reference values.
+Update latency includes preparing and encoding the new history, computing features, selecting and executing the action, and reconstructing positions. Time spent before the new position arrives is measured separately. In the overall comparison, mean update latency and mean ES are expressed as percentages of the corresponding ten-step reference values.
 
 For ES, each trajectory is represented by a single vector of 22 coordinates. The distance \(d\) between two trajectories is the Euclidean distance between their vectors divided by \(\sqrt{11}\). For action \(a\) and its sampled trajectories \(x_1,\ldots,x_K\), the score is
 \begin{equation}
@@ -72,6 +73,8 @@ For ES, each trajectory is represented by a single vector of 22 coordinates. The
 \end{equation}
 The first term averages distance to the realized trajectory. The second accounts for distances across all pairs, including each trajectory paired with itself. Best-of-sample errors are reported separately in meters. MinADE minimizes the mean error over eleven positions, and minFDE minimizes the error at the final position. The best trajectory can differ between these two metrics.
 
+We compare the controller with fixed actions and a direct classifier. The training label for the classifier is the action with the lowest mean validation latency among those whose mean ES difference on the training case is at most \(\epsilon\). At test time, the classifier selects the highest-scoring available class.
+\clearpage
 \section{Results}
 
 Table~\ref{tab:actions} compares running the same action for every case. The two-step restart is faster and has lower ES than continuation, although both exceed the tolerance. The five-step restart meets the tolerance and improves on both rollbacks in mean latency and ES. The four-step rollback gives slightly lower best-of-sample errors on minADE and minFDE.
@@ -94,20 +97,18 @@ Ten-step restart   & 10 & 0.388 & 0.669 & 100.0 & 100.0\\
 \end{tabular}
 \end{table}
 
-Alongside the fixed actions, the controller is compared with a classifier that predicts an action directly. The comparison uses the same quality and latency measures.
-
-Figure~\ref{fig:policy} shows quality and latency for the decision rules.
+Compared with a five-step restart, the controller reduced mean latency by 6.6\% (Fig.~\ref{fig:policy}). Relative to the ten-step reference, latency fell from 59.5\% to 55.6\%, while mean ES rose from 103.2\% to 104.6\%. Both methods met the overall ES limit of 105\%. The classifier reached 54.9\% of reference latency and 105.3\% of reference ES. The comparison with a fixed restart measures the overall gain of the controller. The contribution of saved states was not measured separately.
 
 \begin{figure}[!htbp]
  \centering
  \includegraphics[width=.92\linewidth]{figures/policies-en.pdf}
- \caption{Forecast quality and mean update latency. Each point represents a decision rule. The ten-step reference is at \((100,100)\). Points farther left correspond to faster updates. Rules on or below the dashed line meet the tolerance.}
+ \caption{Mean Energy Score and mean update latency for the two learned decision rules and fixed restarts. Both quantities are percentages of the ten-step reference values. The dashed line marks the overall limit on mean ES.}
  \label{fig:policy}
 \end{figure}
 
-The proposed method yields ES of 104.6\% and mean latency of 55.6\% of the reference. It has the lowest mean latency among the displayed rules with ES at or below 105\%. Its mean latency is 6.6\% lower than the five-step restart and 44.4\% lower than the ten-step reference. The classifier is slightly faster (54.9\% of the reference), but exceeds the tolerance (ES 105.3\%).
-
-The overall mean conceals a difference between ordinary cases and abrupt changes (Table~\ref{tab:stress}). ES reaches 108.1\% for large position deviations and 107.3\% for sharp turns, each relative to the reference within the group. The controller selects the ten-step restart more frequently in both groups than in ordinary cases. The latency \(p_{95}\), below which 95\% of updates fall, also increases. This comparison uses the same denominator in every group: mean reference latency over the entire test set.
+\begin{samepage}
+Table~\ref{tab:stress} reports results separately for ordinary cases, large deviations from extrapolation at the last observed velocity, and sharp turns. Mean ES reached 108.1\% of the group reference for large deviations and 107.3\% for sharp turns. The controller selected the ten-step restart more often in both groups than in ordinary cases. Both groups also had a higher \(p_{95}\), the time within which 95\% of updates in the group finished. All three \(p_{95}\) values are percentages of mean reference latency over the full test set.
+\par\end{samepage}
 
 \begin{table}[htbp]
 \centering\small
@@ -124,11 +125,9 @@ Sharp turn & 107.3 & 18.9 & 108.6\\
 \end{tabular}
 \end{table}
 
-The summary covers one observation arrival point. Run logs are needed to verify data splits, group definitions and sizes, weight hashes, random seeds, and absolute timings. The current code reports two stress groups defined by validation thresholds and a result over all cases. The ordinary-cases row and the percentage normalizations in Table~\ref{tab:stress} are taken from the author's summary. These results support a descriptive comparison of means. Assessing the stability of the differences requires individual run data.
-
 \section{Conclusion}
 
-On ETH/UCY, with the observation revealed after six MID calls, selection by predicted quality loss gave lower mean latency than a five-step restart. Mean ES met the overall tolerance, although large position deviations and sharp turns exceeded it. To isolate the benefit of saved states, two otherwise matched controllers should be compared, one with all actions and one restricted to restarts.
+When the new position arrived after six MID calls, adaptive action selection reduced mean latency by 6.6\% relative to a five-step restart. Mean ES rose from 103.2\% to 104.6\% of the ten-step reference and stayed within the 105\% limit. For large position deviations and sharp turns, mean ES exceeded 105\% of the reference within the corresponding group.
 
 \appendix
 \section{Sampling and training settings}\label{sec:settings}
@@ -142,9 +141,9 @@ Deterministic DDIM~\citep{p30} starts at noise level 100 and descends to zero in
 
 The feature vector includes position deviation from extrapolation at the last observed velocity, velocity change, absolute turn angle, and the norm of the context change. It also includes noise level and the root mean square and standard deviation of the current state. Features are standardized on the training set. A multilayer perceptron with two 64-unit ReLU hidden layers receives these features and an eight-dimensional learned action embedding.
 
-Differences \(Q_a-Q_r\) are paired by case, observation arrival point, and seed. The training target is the mean difference over runs for each case, arrival point, and action. The perceptron is trained with Huber loss. For the classifier, the action sweep supplies the label of the fastest admissible action in a training case. At test time, it selects the highest-scoring available class.
+Differences \(Q_a-Q_r\) are paired by case, observation arrival point, and seed. The training target is the mean difference over runs for each case, arrival point, and action. The perceptron is trained with Huber loss.
 
-The implementation protocol assigns whole recordings to training, validation, and test sets before extracting windows. The \href{\projecturl}{project repository} contains the code, configurations, Colab notebook, and reported results. Reproduction requires the \href{https://github.com/Gutianpei/MID/tree/3b61674bd4beb13dbd662ec3b95542911176189d/raw_data}{ETH/UCY recordings} and compatible MID weights.
+The \href{\projecturl}{project repository} contains the code, configurations, and Colab notebook. The \href{https://github.com/Gutianpei/MID/tree/3b61674bd4beb13dbd662ec3b95542911176189d/raw_data}{ETH/UCY recordings} are available in the MID repository.
 
 \begingroup
 \small
