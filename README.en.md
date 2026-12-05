@@ -12,6 +12,6 @@ In the reported MID experiments on ETH/UCY, mean update latency was 6.6% lower t
 
 ## Run the experiment
 
-Open the [notebook in Colab](https://colab.research.google.com/github/rwlqa/prak_rwlqa/blob/main/notebooks/colab_experiments.ipynb) and select a GPU runtime. In the first configuration cell, set `SOURCE_MODE="git"` and pin a published commit in `SOURCE_COMMIT`. Supply compatible MID weights separately. Use `RUN_MODE="smoke"` for a first run or `full` to train the controller, calibrate it on the validation set, and evaluate it on the test set.
+Open the [notebook in Colab](https://colab.research.google.com/github/rwlqa/prak_rwlqa/blob/main/notebooks/colab_experiments.ipynb) and select a GPU runtime. In the first configuration cell, set `SOURCE_MODE="git"` and pin a published commit in `SOURCE_COMMIT`. Supply compatible MID weights. Use `RUN_MODE="smoke"` for a first run or `full` to train the controller, calibrate it on the validation set, and evaluate it on the test set.
 
 [Notebook source](notebooks/colab_experiments.ipynb) · [Protocol in Russian](docs/PROTOCOL.md) · [Code](src/adaptive_mid) · [Configurations](configs)
