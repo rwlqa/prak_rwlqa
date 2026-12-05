@@ -8,7 +8,7 @@ Cредняя задержка обновления  MID на ETH/UCY оказа
 
 ## Материалы
 
-[Статья на русском](paper/main_ru.pdf) · [Доклад на трёх слайдах](slides/three-slides.pdf) · [Краткий доклад на одном слайде](slides/one-slide.pdf) · [Таблицы результатов](reports/reported/README.md)
+[Статья на русском](paper/main_ru.pdf) · [Доклад на трёх слайдах](slides/three-slides.pdf) · [Краткий доклад на одном слайде](slides/one-slide.pdf) · [Таблицы результатов](RESULTS.md)
 
 ## Запуск
 
