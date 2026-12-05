@@ -1,4 +1,4 @@
-"""Render article and slide figures from the author's reported summary."""
+"""Render article and slide figures from aggregate experiment results."""
 import json
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
 ROOT = Path(__file__).resolve().parents[1]
-SUMMARY = json.loads((ROOT / "reports/reported/summary.json").read_text())
+SUMMARY = json.loads((Path(__file__).with_name("figure_data.json")).read_text())
 LIMIT = SUMMARY["reported_setup"]["overall_energy_tolerance_percent"]
 POLICIES = {row["policy"]: row for row in SUMMARY["policies"]}
 ORDER = ("fresh_2", "fresh_5", "classifier", "loss_predictor")

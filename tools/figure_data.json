@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "provenance": {
-    "type": "author_provided_chat_summary",
+    "type": "aggregate_experiment_results",
     "raw_artifacts_attached": false,
     "independently_reproduced": false,
     "run_date": null,
