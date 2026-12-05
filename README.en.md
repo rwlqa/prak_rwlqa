@@ -8,7 +8,7 @@ In the reported MID experiments on ETH/UCY, mean update latency was 6.6% lower t
 
 ## Materials
 
-[English paper](paper/main_en.pdf) · [Three-slide talk in Russian](slides/three-slides.pdf) · [One-slide talk in Russian](slides/one-slide.pdf) · [Results tables](reports/reported/README.md)
+[English paper](paper/main_en.pdf) · [Three-slide talk in Russian](slides/three-slides.pdf) · [One-slide talk in Russian](slides/one-slide.pdf) · [Results tables](RESULTS.md)
 
 ## Run the experiment
 
