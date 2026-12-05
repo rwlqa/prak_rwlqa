@@ -1,0 +1,369 @@
+% !TeX program = xelatex
+% One-file Beamer source. Compile with XeLaTeX or Tectonic.
+% Layout follows the Russian M1P sample. Experiment numbers follow
+% paper/main_ru.tex and RESULTS.md in this repository.
+\documentclass[11pt,aspectratio=43,hyperref={unicode}]{beamer}
+
+\usecolortheme{beaver}
+\usepackage{fontspec}
+\IfFontExistsTF{Liberation Sans}{\setsansfont{Liberation Sans}\setmainfont{Liberation Sans}}{\setsansfont{DejaVu Sans}\setmainfont{DejaVu Sans}}
+\usepackage[russian]{babel}
+\usepackage{amsmath,tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{Ink}{HTML}{222A34}
+\definecolor{Muted}{HTML}{505B69}
+\definecolor{Signal}{HTML}{145788}
+\definecolor{Accent}{HTML}{9B262C}
+\definecolor{Grid}{HTML}{C8D1DA}
+\definecolor{Soft}{HTML}{EFF4F8}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{frametitle}{fg=Accent,bg=black!5}
+\setbeamercolor{title}{fg=Accent}
+\setbeamercolor{itemize item}{fg=Signal}
+\setbeamercolor{page number in head/foot}{fg=Muted}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{page number in head/foot}{size=\scriptsize}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hfil\usebeamerfont{page number in head/foot}%
+    \usebeamercolor[fg]{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber\hspace{8mm}}%
+  \vskip2mm}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=8mm,rightskip=8mm,sep=0pt]{frametitle}
+    \vskip3.1mm\rightskip=8mm plus 1fil\relax
+    \strut\insertframetitle\strut\par\vskip3.1mm
+  \end{beamercolorbox}}
+\hypersetup{colorlinks=false,pdfauthor={Равиль Абдраманов},
+  pdftitle={Обновление прогноза траекторий пешеходов во время диффузионной генерации}}
+
+\newcommand{\signal}[1]{\textcolor{Signal}{\textbf{#1}}}
+\newcommand{\muted}[1]{\textcolor{Muted}{#1}}
+\newcommand{\aboveplot}[1]{{\small\muted{#1}\par}\smallskip}
+\newcommand{\takeaway}[1]{%
+  \par\noindent\begin{beamercolorbox}[wd=\linewidth,sep=2.1mm,left]{takeaway}%
+    \small\strut #1\par
+  \end{beamercolorbox}}
+\setbeamercolor{takeaway}{fg=Ink,bg=Soft}
+
+\tikzset{
+  >={Stealth[length=2mm]},
+  flow/.style={->,draw=Signal,line width=.9pt},
+  actual/.style={Ink,densely dashed},
+  axis/.style={draw=Muted,line width=.55pt},
+  gridline/.style={draw=Grid,line width=.45pt},
+  limit/.style={draw=Accent,densely dashed,line width=.8pt},
+  flowbox/.style={fill=Soft,rounded corners=2pt,align=center,inner sep=6pt,font=\small},
+  plotlabel/.style={font=\footnotesize,inner sep=2pt},
+  plotnote/.style={plotlabel,fill=white,align=left},
+}
+
+\title{Обновление прогноза траекторий\\пешеходов во время\\диффузионной генерации}
+\author{Равиль Абдраманов}
+\date{Курс «Моя первая научная статья»\\2026}
+% Affiliation, group, expert and adviser have not been confirmed.
+
+\begin{document}
+
+% 1. Title
+\begin{frame}[plain]
+  \centering
+  \vspace*{6mm}
+  {\color{Accent}\rule{16mm}{1pt}\par}
+  \vspace{2mm}
+  \maketitle
+\end{frame}
+
+% 2. Research goal
+\begin{frame}{Как быстрее обновить прогноз?}
+  \large Диффузионная модель MID строит несколько возможных траекторий. Во время расчёта поступает новая позиция.
+  \par\vspace{8mm}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \fill[Soft,rounded corners=2pt] (4.65,-1.15) rectangle (10.45,1.05);
+    \draw[axis,line width=1pt] (.65,0)--(4.95,0);
+    \draw[flow,line width=1.35pt] (4.95,0)--(10.03,0);
+    \foreach \x/\lab in {.7/{Начало\\расчёта},4.95/{Новая\\позиция},9.4/{Обновлённый\\прогноз}} {
+      \fill[Signal] (\x,0) circle (2.5pt);
+      \node[align=center,anchor=north,font=\small] at (\x,-.15) {\lab};
+    }
+    \node[font=\small\bfseries,text=Signal] at (7.5,.51) {Задержка перегенерации};
+  \end{tikzpicture}
+  \par\vspace{6mm}
+  \takeaway{\signal{Цель} — сократить задержку перегенерации при заданном допуске по качеству.}
+\end{frame}
+
+% 3. M1P one-slide talk
+\begin{frame}{Пешеход свернул, пока MID строил прогноз}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.59\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm,line cap=round]
+        \draw[Ink,densely dashed,line width=.85pt] (.12,.62)
+          to[out=43,in=188] (1.85,1.57) to[out=7,in=190] (2.9,1.67)
+          to[out=59,in=186] (5.7,3.54);
+        \draw[Accent,line width=1pt] (1.85,1.57) to[out=4,in=185] (6.2,1.85);
+        \draw[Signal,line width=1.2pt] (2.9,1.67) to[out=60,in=199] (6.2,3.15);
+        \fill[Ink] (1.85,1.57) circle (2pt);
+        \fill[Signal] (2.9,1.67) circle (2.3pt);
+        \node[plotlabel,anchor=north east] at (1.82,1.49) {Старт};
+        \node[plotlabel,anchor=north west,text=Signal] at (2.96,1.51) {Новая позиция};
+        \foreach \y/\sty/\lab in {
+          .24/actual/{Фактический путь},
+          -.10/{Accent}/{Прежний прогноз},
+          -.44/{Signal}/{Обновлённый прогноз}} {
+          \draw[\sty,line width=.9pt] (.17,\y)--(.65,\y);
+          \node[plotlabel,anchor=west] at (.78,\y) {\lab};
+        }
+        \node[plotlabel,text=Muted,anchor=east] at (6.2,-.44) {Схема};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.36\textwidth}
+      \small
+      \signal{Варианты обновления}
+      \begin{itemize}
+        \item Продолжить расчёт
+        \item Вернуться к сохранённому состоянию
+        \item Начать генерацию заново
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{5mm}
+  \takeaway{Контроллер выбирает самый быстрый вариант, который по его оценке укладывается в допуск.}
+\end{frame}
+
+% 4. Hypothesis and model
+\begin{frame}{Объём повторного расчёта зависит от движения}
+  \signal{Гипотеза.} По движению пешехода и состоянию расчёта можно подобрать число шагов обновления.
+  \par\vspace{6mm}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[anchor=west,font=\small\bfseries] at (.1,1.7) {До $p_1$};
+    \node[anchor=west,font=\small\bfseries] at (.1,.05) {После $p_1$};
+    \node[flowbox,text width=3.65cm] (before) at (4.05,1.7) {8 известных позиций\\$p_{-7},\ldots,p_0$};
+    \node[flowbox,text width=3.65cm] (after) at (4.05,.05) {Новая история\\с позицией $p_1$};
+    \node[flowbox,fill=white,draw=Grid,text width=3.35cm] (forecast) at (9.1,1.7) {Прогноз 12 позиций\\$p_1,\ldots,p_{12}$};
+    \node[flowbox,fill=white,draw=Grid,text width=3.35cm] (update) at (9.1,.05) {Прогноз 11 позиций\\$p_2,\ldots,p_{12}$};
+    \draw[flow] (before.east)--node[above,font=\footnotesize]{MID}(forecast.west);
+    \draw[flow] (after.east)--node[above,font=\footnotesize]{MID}(update.west);
+  \end{tikzpicture}
+  \par\vspace{6mm}
+  \takeaway{MID строит \signal{20 вариантов траектории}. Веса модели фиксированы.}
+\end{frame}
+
+% 5. Quality criterion
+\begin{frame}{Сокращаем задержку при среднем ES до 105\%}
+  \[
+    \min_{\pi}\; \mathbb E[T_{\pi}]
+    \qquad \text{при}\qquad
+    \mathbb E[ES_{\pi}]\leq 1{,}05\,\mathbb E[ES_{10}]
+  \]
+  \vspace{4mm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.46\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm,line cap=round]
+        \draw[Signal!45,line width=.85pt] (.24,.65) to[out=33,in=198] (4.7,1.03);
+        \draw[Signal!70,line width=.85pt] (.24,.65) to[out=37,in=211] (4.43,1.77);
+        \draw[Signal!68,line width=.85pt] (.24,.65) to[out=53,in=210] (4.5,2.4);
+        \draw[Signal!48,line width=.85pt] (.24,.65) to[out=67,in=216] (3.85,2.84);
+        \draw[Ink,densely dashed,line width=.95pt] (.24,.65) to[out=53,in=212] (4.6,2.15);
+        \fill[Signal] (.24,.65) circle (2pt);
+        \node[plotlabel,anchor=west,text=Signal] at (.2,.17) {Варианты прогноза};
+        \node[plotlabel,anchor=west] at (.2,-.18) {Пунктир — фактический путь};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.49\textwidth}
+      \small
+      \signal{$T$} — задержка после новой позиции.\par\medskip
+      \signal{Energy Score (ES)} учитывает близость к фактическому пути и разброс прогнозов. Меньше — лучше.\par\medskip
+      \signal{Эталон} — 10 шагов с новой позицией.
+    \end{column}
+  \end{columns}
+  \vspace{4mm}
+  \takeaway{Допуск 105\% относится к \textbf{среднему ES} по прогнозам.}
+\end{frame}
+
+% 6. Available actions
+\begin{frame}{Обновить прогноз можно шестью способами}
+  \aboveplot{Новая позиция поступает после 6 шагов расшумления.}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[font=\small,anchor=west,text=Muted] at (.05,2.95) {Уровень шума в прежнем расчёте};
+    \draw[axis,->] (.55,1.92)--(10.56,1.92);
+    \foreach \x/\v in {1.0/100,2.85/80,4.7/60,6.55/40,10.05/0} {
+      \fill[Signal] (\x,1.92) circle (2pt);
+      \node[plotlabel,anchor=south] at (\x,2.02) {\v};
+    }
+    \draw[Signal,line width=.8pt] (2.85,1.24)--(2.85,.99)--(4.7,.99)--(4.7,1.24);
+    \node[plotlabel,text=Signal] at (3.78,.67) {Сохранённые};
+    \draw[Signal,line width=.8pt] (6.55,1.91)--(6.55,1.1);
+    \node[plotlabel,text=Signal] at (6.55,.67) {Текущее};
+  \end{tikzpicture}
+  \par\vspace{3mm}
+  \raggedright
+  \small Сколько шагов выполнить после новой позиции\par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.29\textwidth}
+      \signal{Продолжить}\par\smallskip
+      \small 4 шага
+    \end{column}
+    \begin{column}{.37\textwidth}
+      \signal{Вернуться}\par\smallskip
+      \small 6 или 8 шагов
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \signal{Начать заново}\par\smallskip
+      \small 2, 5 или 10 шагов
+    \end{column}
+  \end{columns}
+  \vspace{5mm}
+  \takeaway{Шаг расшумления — один вызов сети. Все варианты учитывают новую позицию.}
+\end{frame}
+
+% 7. Learning to predict loss
+\begin{frame}{Контроллер оценивает потерю качества}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \small
+      \signal{Что поступает на вход}
+      \begin{itemize}
+        \item Изменение движения
+        \item Состояние расшумления
+        \item Изменение контекста MID
+        \item Код действия
+      \end{itemize}
+    \end{column}
+    \begin{column}{.5\textwidth}
+      \centering
+      \signal{Нейросеть контроллера}\par\smallskip
+      % Schematic MLP, adapted from the neural network in three-slides.tex.
+      \begin{tikzpicture}[x=1cm,y=1cm,
+          neuron/.style={circle,draw=Signal,line width=.6pt,fill=white,
+            minimum size=4.2pt,inner sep=0pt}]
+        \foreach \i in {1,...,5}{
+          \foreach \j in {1,...,5}{
+            \draw[Signal!28,line width=.35pt] ({(\i-3)*.58},2.1)--({(\j-3)*.58},1.4);
+            \draw[Signal!28,line width=.35pt] ({(\i-3)*.58},1.4)--({(\j-3)*.58},.7);
+          }
+          \draw[Signal!38,line width=.4pt] ({(\i-3)*.58},.7)--(0,0);
+        }
+        \foreach \y in {2.1,1.4,.7}{
+          \foreach \i in {1,...,5}{
+            \node[neuron] at ({(\i-3)*.58},\y) {};
+          }
+        }
+        \node[neuron,fill=Signal] at (0,0) {};
+        \draw[flow] (0,2.53)--(0,2.24);
+        \draw[flow] (0,-.14)--(0,-.45);
+      \end{tikzpicture}\par\smallskip
+      \small\signal{Прогноз} \(\widehat{\Delta ES}_a\)
+    \end{column}
+  \end{columns}
+  \vspace{5mm}
+  \takeaway{Для обучения сравниваем каждое действие с 10-шаговым эталоном на одном примере.\par
+    \(\Delta ES_a=ES_a-ES_{10}\)}
+\end{frame}
+
+% 8. Policy
+\begin{frame}{Из допустимых действий выбираем самое быстрое}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[flowbox,minimum height=1.42cm,text width=2.35cm] (pred) at (1.4,1.7) {Оценка потери\\$\widehat{\Delta ES}_a$};
+    \node[flowbox,minimum height=1.42cm,text width=3.1cm] (filter) at (5.25,1.7) {Проверка допуска\\$\widehat{\Delta ES}_a+m\leq\epsilon$};
+    \node[flowbox,minimum height=1.42cm,text width=2.7cm] (choose) at (9.41,1.7) {Выбор по задержке\\$\min\widehat T_a$};
+    \draw[flow] (pred)--(filter);
+    \draw[flow] (filter)--(choose);
+    \node[plotlabel,anchor=north,align=center] at (5.25,.25)
+      {$m$ — поправка по валидации\\$\epsilon$ — 5\% среднего ES эталона на валидации};
+  \end{tikzpicture}
+  \par\vspace{6mm}
+  \takeaway{Если ни одно действие не прошло проверку, MID начинает заново за 10 шагов.}
+\end{frame}
+
+% 9. Experimental protocol
+\begin{frame}{На ETH/UCY измеряем качество и задержку}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.51\textwidth}
+      \small
+      \signal{Данные и модель}
+      \begin{itemize}
+        \item Траектории пешеходов ETH/UCY
+        \item MID с фиксированными весами
+        \item Новая позиция после 6 шагов расшумления
+      \end{itemize}
+    \end{column}
+    \begin{column}{.43\textwidth}
+      \signal{Один обновлённый прогноз}\par\medskip
+      {\Large\(20\times11\times2\)}\par\smallskip
+      \small траектории, моменты, координаты
+    \end{column}
+  \end{columns}
+  \vspace{7mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[flow] (.3,0)--(10.6,0);
+    \fill[Signal] (.35,0) circle (2.5pt);
+    \fill[Signal] (10.25,0) circle (2.5pt);
+    \node[plotlabel,anchor=north west] at (.32,-.13) {Поступила позиция};
+    \node[plotlabel,anchor=north east] at (10.44,-.13) {Готовы траектории};
+    \node[plotlabel,text=Signal] at (5.45,.38) {Контекст, выбор действия и расчёт};
+  \end{tikzpicture}
+  \par\vspace{5mm}
+  \takeaway{Сравниваем фиксированные действия, прямой классификатор и выбор по прогнозу потери.}
+\end{frame}
+
+% 10. Main comparison. Coordinates reproduced from the article.
+\begin{frame}{Контроллер на 6,6\% быстрее 5-шагового перезапуска}
+  \aboveplot{Обе оси нормированы на 10-шаговый эталон. Пунктир отмечает допуск.}
+  \centering
+  \begin{tikzpicture}[x=.14cm,y=.41cm]
+    \foreach \x in {30,40,50,60,70,80,90,100} {
+      \node[plotlabel,anchor=north] at (\x,99.42) {\x};
+    }
+    \foreach \y in {100,102,104,106,108} {
+      \draw[gridline] (30,\y)--(102,\y);
+      \node[plotlabel,anchor=east] at (29.65,\y) {\y};
+    }
+    \node[plotlabel,anchor=south west] at (29.65,108.36) {Средний ES, \%};
+    \draw[axis] (30,108.1)--(30,99.48)--(102,99.48);
+    \node[plotlabel,anchor=north] at (67,98.61) {Средняя задержка, \%};
+    \draw[limit] (30,105)--(102,105);
+    \node[plotnote,text=Accent,anchor=south east] at (102,105.15) {Допуск 105\%};
+    \fill[Muted] (34.55,106.59)--(35.85,106.59)--(35.2,106.18)--cycle;
+    \node[plotnote,anchor=south west] at (35.8,106.53) {2 шага};
+    \node[draw=Muted,fill=white,circle,inner sep=0pt,minimum size=5pt] at (100,100) {};
+    \node[plotnote,anchor=south east] at (99,100.16) {10 шагов};
+    \node[fill=Signal!69,rectangle,inner sep=0pt,minimum size=5pt] at (59.5,103.2) {};
+    \node[plotnote,anchor=north west] at (60.1,103.0) {5 шагов};
+    \node[plotnote,font=\small\bfseries] (classifier) at (68.3,106.91) {Классификатор};
+    \draw[axis,line width=.45pt] (54.9,105.3)--(57.7,106.48)--(classifier.west);
+    \draw[Ink,line width=.75pt] (53.65,105.3)--(56.15,105.3) (54.9,104.93)--(54.9,105.67);
+    \fill[Signal] (54.65,104.6)--(55.6,104.9)--(56.55,104.6)--(55.6,104.3)--cycle;
+    \node[plotnote,anchor=west,text=Signal,font=\footnotesize\bfseries] at (59,104.5) {Контроллер};
+  \end{tikzpicture}
+  \par\vspace{1.5mm}
+  \takeaway{Контроллер и перезапуск за 5 шагов в допуске по ES.
+    Их средняя задержка — \signal{55,6\%} и \textbf{59,5\%} от эталона соответственно.}
+\end{frame}
+
+% 11. Conclusions
+\begin{frame}{Задержка ниже на 6,6\%, средний ES в допуске}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      {\Huge\signal{−6,6\%}}\par\smallskip
+      {\small Средняя задержка\par к перезапуску за 5 шагов}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      {\Huge\signal{104,6\%}}\par\smallskip
+      {\small Средний ES от 10-шагового эталона\par порог 105\%}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
