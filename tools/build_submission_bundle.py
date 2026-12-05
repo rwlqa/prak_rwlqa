@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TOP_FILES = {
     '.gitignore', 'README.md', 'README.en.md', 'ANNOTATION.md', 'ANNOTATION.en.md',
     'RELATED_WORK.md', 'RELATED_WORK.en.md', 'LINKREVIEW.md', 'LINKREVIEW.en.md',
-    'pyproject.toml',
+    'RESULTS.md', 'pyproject.toml',
 }
-TOP_DIRS = {'src', 'tests', 'configs', 'notebooks', 'docs', 'reports', 'paper', 'slides', 'tools'}
+TOP_DIRS = {'src', 'tests', 'configs', 'notebooks', 'docs', 'paper', 'slides', 'tools'}
 EXCLUDED_DIRS = {'.git', '.venv', 'venv', '__pycache__', '.pytest_cache', '.ipynb_checkpoints', 'build', 'dist'}
 ALLOWED_SUFFIXES = {'.py', '.md', '.toml', '.yaml', '.yml', '.json', '.ipynb', '.tex', '.bib', '.sty', '.pdf', '.png', '.svg'}
 
@@ -49,8 +49,8 @@ def main():
             'schema_version': 1,
             'kind': 'working_tree_submission_bundle',
             'publication_performed': False,
-            'results_source': 'author_provided_summary; raw run artifacts pending',
-            'paper_and_slides_status': 'Russian and English papers; separate one-slide and three-slide talks; see docs/M1P_SUBMISSION.md',
+            'results_source': 'RESULTS.md',
+            'paper_and_slides_status': 'Russian and English papers and one-slide and three-slide talks',
             'files': records,
         }
         archive.writestr('prak_rwlqa/SUBMISSION_MANIFEST.json', json.dumps(manifest, indent=2)+'\n')
