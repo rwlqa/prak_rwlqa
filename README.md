@@ -12,6 +12,6 @@
 
 ## Запуск
 
-Откройте [ноутбук в Colab](https://colab.research.google.com/github/rwlqa/prak_rwlqa/blob/main/notebooks/colab_experiments.ipynb) и выберите среду с GPU. В первой ячейке с настройками задайте `SOURCE_MODE="git"` и укажите опубликованный коммит в `SOURCE_COMMIT`. Подключите совместимые веса MID, которые предоставляются отдельно. Для первого запуска выберите `RUN_MODE="smoke"`. Режим `full` запускает обучение контроллера, настройку на валидационной выборке и оценку на тестовой.
+Откройте [ноутбук в Colab](https://colab.research.google.com/github/rwlqa/prak_rwlqa/blob/main/notebooks/colab_experiments.ipynb) и выберите среду с GPU. В первой ячейке с настройками задайте `SOURCE_MODE="git"` и укажите опубликованный коммит в `SOURCE_COMMIT`. Подключите совместимые веса MID. Для первого запуска выберите `RUN_MODE="smoke"`. Режим `full` запускает обучение контроллера, настройку на валидационной выборке и оценку на тестовой.
 
 [Исходник ноутбука](notebooks/colab_experiments.ipynb) · [Протокол](docs/PROTOCOL.md) · [Код](src/adaptive_mid) · [Конфигурации](configs)
